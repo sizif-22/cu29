@@ -15,7 +15,7 @@
   <a href="#-undo">Undo</a>
 </p>
 
-<p align="center"><a href="docs/tour.mp4"><img src="docs/tour.webp" width="100%" alt="A short tour: the clock panel, the player, app search, two windows side by side, an app carried to another tab, one minimized into the dock and back, a message"></a></p>
+<p align="center"><a href="docs/tour.mp4"><img src="docs/tour.webp" width="100%" alt="A short tour: the clock panel with prayer times, a prayer reminder, app search, two windows side by side, an app carried to another tab, one minimized into the dock and back, a message"></a></p>
 <p align="center"><sub>Click for the sharper video.</sub></p>
 
 ## ◉ A look around
@@ -24,7 +24,7 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/clock.webp" alt="The clock panel"><br><b>Clock.</b> Weather, calendar, today's meetings with a Join button, and unread mail.</td>
+    <td width="50%"><img src="docs/screenshots/clock.webp" alt="The clock panel with prayer times, and a countdown to the next prayer beside the bar"><br><b>Clock.</b> Weather, prayer times, calendar, today's meetings with a Join button, and unread mail.</td>
     <td width="50%"><img src="docs/screenshots/apps.webp" alt="All apps"><br><b>All apps.</b> Type to search. Every app keeps its own icon, on a copper tile.</td>
   </tr>
   <tr>
@@ -47,9 +47,9 @@
 
 ### Prayer times
 
-<p align="center"><img src="docs/screenshots/prayers.webp" width="85%" alt="The clock panel with the five prayer times, the next one counting down, and the Hijri date"></p>
+<p align="center"><img src="docs/screenshots/prayers.webp" width="70%" alt="A message grows out of the bar: Dhuhr, prayer at 12:45, in 10 minutes"></p>
 
-The day's five prayers and the Hijri date in the clock panel. A message comes 10 minutes before each prayer and again at its time, and a countdown stands beside the bar. For any city, and kept for offline use. Turn it on with your city:
+The day's five prayers and the Hijri date in the clock panel, as in the first picture above. A message comes 10 minutes before each prayer and again at its time, and a countdown stands beside the bar. For any city, and kept for offline use. Turn it on with your city:
 
 ```bash
 ./install.py --prayers --city Cairo
