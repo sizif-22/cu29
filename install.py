@@ -290,7 +290,7 @@ def choices(changes, dry):
     try:
         now = json.loads(file.read_text())
     except FileNotFoundError:
-        now = {"city": "", "prayers": False, "slack": False}
+        now = {"city": "", "prayers": False, "slack": False, "icons": "copper"}
     except ValueError:
         sys.exit(f"{file} has a mistake. Correct it, or move it away, and run this again.")
     now.update(changes)

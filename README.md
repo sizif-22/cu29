@@ -15,14 +15,17 @@
   <a href="#-undo">Undo</a>
 </p>
 
-<p align="center"><img src="docs/screenshots/windows.webp" width="100%" alt="Two terminals side by side, their glass showing the light behind them"></p>
+<p align="center"><a href="docs/tour.mp4"><img src="docs/tour.webp" width="100%" alt="A short tour: the clock panel, the player, app search, two windows side by side, an app carried to another tab, one minimized into the dock and back, a message"></a></p>
+<p align="center"><sub>Click for the sharper video.</sub></p>
 
 ## ◉ A look around
+
+<p align="center"><img src="docs/screenshots/windows.webp" width="100%" alt="Two terminals side by side, their glass showing the light behind them"></p>
 
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/clock.webp" alt="The clock panel"><br><b>Clock.</b> Weather, calendar, today's meetings with a Join button, and unread mail.</td>
-    <td width="50%"><img src="docs/screenshots/apps.webp" alt="All apps"><br><b>All apps.</b> Type to search. Every app gets a copper tile.</td>
+    <td width="50%"><img src="docs/screenshots/apps.webp" alt="All apps"><br><b>All apps.</b> Type to search. Every app keeps its own icon, on a copper tile.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/player.webp" alt="The player"><br><b>Player.</b> Whatever plays, with its cover. Hover a button to see which song it goes to.</td>
@@ -42,7 +45,7 @@
   </tr>
 </table>
 
-<sub>Real screenshots of cu29, with a made-up person, songs, mail and meetings.</sub>
+<sub>Real screenshots and a real recording of cu29, with a made-up person, songs, mail and meetings.</sub>
 
 **And also:** a dock you pin, drag and sort, with recent files in its right-click menu. Named tabs in the bar. An emoji picker that searches in English and Arabic. A calculator. Five wallpapers.
 
@@ -158,7 +161,8 @@ It needs no password, and changes nothing outside your home folder. Settings you
 |---|---|
 | Keyboard layout and keys | `~/.config/niri/config.kdl` |
 | Your laptop's special keys | an example is in `~/.config/niri/laptop-keys.kdl`. It is off until you take the `//` away before its `include` in `config.kdl` |
-| City | `"city": "Lisbon"` in `~/.config/cu29/settings.json`. Empty: the city of your time zone |
+| App icons | `"icons"` in `~/.config/cu29/settings.json`. `"copper"`: your own apps' icons in copper tones. `"color"`: as they are. `"lines"`: line icons drawn for cu29 |
+| City | `"city": "Lisbon"` in the same file. Empty: the city of your time zone |
 | Prayer times, Slack | `"prayers"` and `"slack"` in the same file |
 | Terminal | `~/.config/foot` |
 | Zsh, account label | `~/.zshrc.local`, see [zsh](zsh/README.md) |

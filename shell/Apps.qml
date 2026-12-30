@@ -52,8 +52,8 @@ Singleton {
     function wins(id) { return Niri.windows.filter(w => w.app_id && owner(w.app_id) === id).sort((a, b) => a.id - b.id); }
     function info(id) {
         const own = first.find(a => a.id === id);
-        if (own) return own;
         const e = entry(id) ?? DesktopEntries.heuristicLookup(id);
+        if (own) return Object.assign({ image: e?.icon ?? "" }, own);
         return { name: e ? label(e) : id, icon: glyphs[id] ?? "", image: e?.icon ?? "", id: id };
     }
     function shade(id) { const i = first.findIndex(a => a.id === id); return i >= 0 ? i : tones[id] ?? 1; }

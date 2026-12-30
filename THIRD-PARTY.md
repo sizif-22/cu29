@@ -10,4 +10,4 @@
 
 Not included, installed by you: the fonts IBM Plex Sans, JetBrains Mono and Red Hat Text (OFL-1.1).
 
-Names such as Slack, WhatsApp, Zen, Firefox, Claude, Anghami, Gmail, RustyFiles and RSCode belong to their owners. They are only used to say what works with what. cu29 is not connected to any of them, and does not include their logos.
+Names such as Slack, WhatsApp, Zen, Firefox, Claude, Anghami, Gmail, RustyFiles and RSCode belong to their owners. They are only used to say what works with what. cu29 is not connected to any of them, and does not include their logos as files. The dock shows the icons of the apps on your own computer. In the screenshots and the video you see some of those: they belong to their projects.

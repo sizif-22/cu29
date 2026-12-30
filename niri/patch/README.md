@@ -10,5 +10,5 @@ One patch for niri 26.04, `cu29-niri.patch`, holds all of them: minimizing, apps
 - An app is dragged by its title bar, or anywhere with Super held (the terminal). It comes loose after 48 pixels: `INTERACTIVE_MOVE_START_THRESHOLD` in `src/layout/mod.rs`. Between two screens both show their part of it.
 - Dropped on a tab in the top bar, it goes to that tab. Held there for a moment, the tab opens (`WAIT` in `src/input/tabs.rs`). The bar writes where its tabs are to `$XDG_RUNTIME_DIR/cu29-tabs`.
 
-Build: unpack https://github.com/niri-wm/niri/archive/refs/tags/v26.04.tar.gz, `git apply cu29-niri.patch` inside it, then `build.sh /path/to/it`, then `install.py` again. A new version counts from the next login.
+Build: unpack https://github.com/niri-wm/niri/archive/refs/tags/v26.04.tar.gz, `git apply cu29-niri.patch` inside it, then `build.sh /path/to/it`, then `install.py` again. It takes about ten minutes, needs 6 GB of memory at most, and `OUT=/some/folder build.sh …` puts the result elsewhere, for a try. A new version counts from the next login.
 `start-niri` starts it, and falls back to Fedora's own niri if it does not match or does not start.
