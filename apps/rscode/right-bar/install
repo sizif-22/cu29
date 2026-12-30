@@ -3,6 +3,7 @@
 # Only the copy of this exact version is changed. After an update RSCode is the official one again: build the patch anew.
 set -eu
 version=1.151.0.6
+[ ! -e "$HOME/.local/share/cu29-apps/rscode/rscode.AppImage" ] || { echo "You have the RSCode of install.py --rscode, with the bar already in it."; exit 1; }
 packed=$HOME/.local/share/rustyard/apps/rscode/rscode.AppImage
 dir=$HOME/.cache/cu29/unpacked/rscode-$(stat -Lc %Y-%s "$packed")
 [ -x "$dir/rscode" ] || { echo "Start RSCode once first."; exit 1; }

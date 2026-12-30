@@ -16,6 +16,8 @@ Also, each only when you ask for it:
   --sound       the filters "Clear microphone" and "Fuller speakers" (laptops with their own speakers)
   --zsh         the terminal's shell settings and prompt, as ~/.zshrc
   --touchpad    a drag goes on when the finger reaches the edge of the touchpad
+  --rustyfiles  gets RustyFiles, the file manager, and puts it in copper (38 MB)
+  --rscode      gets our RSCode, the code editor: in copper, with a second bar on the right (272 MB)
   --default-apps  folders open in RustyFiles, code and text in RSCode
   --whatsapp    WhatsApp (ZapZap from Flathub): the slim copper bar, and your chats in the dock's menu
   --warm        loads everyday apps into memory after login, for a slow disk
@@ -23,7 +25,7 @@ Also, each only when you ask for it:
 What was there before is moved to ~/.local/state/cu29/backup, never deleted. Run it again to update:
 settings that you changed yourself are left alone.
 """
-import argparse, datetime, hashlib, json, os, shutil, subprocess, sys
+import argparse, datetime, hashlib, json, os, platform, shutil, subprocess, sys, tarfile, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -314,6 +316,93 @@ def devices(speakers, mic):
     return (speakers or own(sinks, "Speaker", "analog-stereo"), own(sinks, "Headphones"), mic or own(sources, "Mic1", "Mic", "analog-stereo"))
 
 
+GITHUB = "https://github.com/"
+OURS = HOME / ".local/share/cu29-apps"
+# What --rustyfiles and --rscode get: always these files, checked by their SHA-256.
+GETS = {
+    ("rustyfiles", "x86_64"): [("rustyfiles.AppImage", GITHUB + "gelenmedya/rustyfiles/releases/download/v1.3.5/rustyfiles-linux-x86_64.AppImage",
+                                37497336, "fd18258de50565f97e1404b0da839b9158c31ed64d4e78282a43f6ff250cd618")],
+    ("rustyfiles", "aarch64"): [("rustyfiles.AppImage", GITHUB + "gelenmedya/rustyfiles/releases/download/v1.3.5/rustyfiles-linux-aarch64.AppImage",
+                                 35949064, "3c122c14bcad5bb6bbff34bfdbc95ea300fb0b5945ba1f43af4cb03aea230aad")],
+    ("rscode", "x86_64"): [("rscode.AppImage", GITHUB + "rokartur/rscode/releases/download/v1.151.0.6/RSCode-1.151.0.6-linux-x64.AppImage",
+                            232618488, "ebbd1751190905ffeedc9ebd03e3d43e48334c10611b4db7fcbadbc52ed2b373"),
+                           ("right-bar", GITHUB + "sizif-22/cu29/releases/download/rscode-1.151.0.6/rscode-right-bar-1.151.0.6-x64.tar.xz",
+                            39370568, "27aec901f50af2da257bfc3221050f1c4822c9e244e2eb93b857c1c248ba38b5")],
+}
+ROOM = {"rustyfiles": 200, "rscode": 1200}        # MB, unpacked
+
+
+def sha(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def get(o, b):
+    """Downloads the apps you asked for, before anything else changes. Gives back where each file waits."""
+    wanted = [n for n in ("rustyfiles", "rscode") if getattr(o, n)]
+    waiting, lists = {}, {}
+    for name in wanted:
+        lists[name] = GETS.get((name, platform.machine()))
+        if not lists[name]:
+            sys.exit(f"There is no {name} of ours for {platform.machine()} computers. Nothing was changed. Leave out --{name}.")
+    store = HOME / ".cache/cu29/downloads"
+    for name in wanted:
+        for file, url, size, good in lists[name]:
+            item = b.item(OURS / name / file)
+            if item and item.get("from") == good and there(OURS / name / file):
+                continue        # already here
+            if o.dry_run:
+                print(f"  download {url} ({size // 1000000} MB)")
+                waiting[name, file] = None
+                continue
+            to = store / url.rsplit("/", 1)[1]
+            to.parent.mkdir(parents=True, exist_ok=True)
+            given = Path(os.environ.get("CU29_DOWNLOADS") or store) / to.name      # a folder where the files are already
+            if given.exists() and sha(given) == good:
+                waiting[name, file] = given
+                continue
+            if shutil.disk_usage(HOME).free < (ROOM[name] * 1000000 + size):
+                sys.exit(f"{name} needs about {ROOM[name]} MB of free space. Nothing was changed.")
+            print(f"  download {url} ({size // 1000000} MB)", flush=True)
+            part = to.with_name(to.name + ".part")
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "cu29"}), timeout=60) as r, open(part, "wb") as f:
+                    shutil.copyfileobj(r, f, 1 << 20)
+            except OSError as e:
+                part.unlink(missing_ok=True)
+                sys.exit(f"The download failed: {e}. Nothing was changed. Run this again.")
+            if sha(part) != good:
+                part.unlink()
+                sys.exit("The download is not the file it should be. Nothing was changed.")
+            part.rename(to)
+            waiting[name, file] = to
+    return waiting
+
+
+def place(waiting, b):
+    def app(source):
+        def make(to):
+            shutil.copyfile(source, to)
+            to.chmod(0o755)
+        return make
+
+    def unpack(source):
+        def make(to):
+            to.mkdir()
+            with tarfile.open(source) as t:
+                t.extractall(to, filter="data")
+        return make
+
+    for (name, file), source in waiting.items():
+        to = OURS / name / file
+        b.put(to, unpack(source) if file == "right-bar" else app(source))
+        if source:
+            b.item(to)["from"] = sha(source)
+            b.save()
+            if source.parent == HOME / ".cache/cu29/downloads":
+                source.unlink()
+
+
 def runs(name):
     return tell("pgrep", "-x", "-u", str(os.getuid()), name) is not None
 
@@ -321,7 +410,8 @@ def runs(name):
 def apps(o, b):
     """The copper themes inside other apps, and what they open."""
     yard = HOME / ".local/share/rustyard/apps"
-    has = {n: bool(shutil.which(n) or (yard / n / f"{n}.AppImage").exists() or folder.exists())
+    ours = {n: getattr(o, n) or (OURS / n / f"{n}.AppImage").exists() for n in ("rscode", "rustyfiles")}
+    has = {n: bool(ours[n] or shutil.which(n) or (yard / n / f"{n}.AppImage").exists() or folder.exists())
            for n, folder in {"rscode": HOME / ".rscode", "rustyfiles": HOME / ".config/rustyfiles"}.items()}
 
     def change(app, *a, **k):
@@ -348,19 +438,26 @@ def apps(o, b):
         else:
             b.settings(HOME / ".config/rustyfiles/settings.toml", "toml", {"theme": '"dark"', "theme_folder": '"Copper"', "backdrop": '"acrylic"', "accent_color": '"#CF5F12"'})
 
-    if o.default_apps:
+    if o.default_apps or any(ours.values()):
         kinds = {}
         for app, id_ in {"rustyfiles": "com.rustyfiles.linux", "rscode": "com.rokartur.rscode"}.items():
             if not has[app]:
-                print(f"  skipped  {app} as a default app: it is not installed")
+                if o.default_apps:
+                    print(f"  skipped  {app} as a default app: it is not installed")
+                continue
+            if not (o.default_apps or ours[app]):
                 continue
             launcher = (HERE / f"apps/launchers/{id_}.desktop").read_text()
             start = f"{HOME}/.local/lib/cu29/{app}"         # quotes only when needed: xdg-mime does not understand them
             launcher = launcher.replace(f"@LIB@/{app}", f'"{start}"' if " " in start else start)
+            if ours[app]:               # no other launcher shows it
+                launcher = launcher.replace("NoDisplay=true\n", "")
             b.put(HOME / f".local/share/applications/{id_}.desktop", text(launcher))
+            if not o.default_apps:
+                continue
             opens = next(l for l in launcher.split("\n") if l.startswith("MimeType="))[9:]
             kinds.update({m: id_ + ".desktop" for m in opens.split(";") if m})
-        if has["rustyfiles"]:       # "Show in folder" of other apps
+        if has["rustyfiles"] and o.default_apps:       # "Show in folder" of other apps
             service = (HERE / "apps/launchers/org.rustyfiles.FileManager1.service").read_text().replace("@LIB@", str(HOME / ".local/lib/cu29"))
             b.put(HOME / ".local/share/dbus-1/services/org.rustyfiles.FileManager1.service", text(service))
         if kinds:
@@ -399,6 +496,7 @@ def install(o):
 
     print("Installing cu29" + (" (dry run, nothing changes)" if o.dry_run else ""))
     b = Book(o.dry_run)
+    waiting = get(o, b)
     b.put(APP, program)
     b.put(HOME / ".config/quickshell", link(APP / "shell"))
     niri = {f: (HERE / "niri" / f).read_text() for f in ("config.kdl", "tabs.kdl", "laptop-keys.kdl")}
@@ -420,6 +518,7 @@ def install(o):
     if (HOME / ".local/lib/cu29/niri").exists():      # built with niri/patch/build.sh
         b.put(HOME / ".config/systemd/user/niri.service.d/cu29.conf", text("[Service]\nExecStart=\nExecStart=%h/.local/lib/cu29/start-niri\n"))
 
+    place(waiting, b)
     apps(o, b)
     if o.zsh:
         b.put(HOME / ".zshrc", copy(HERE / "zsh/zshrc"), yours=True)
@@ -518,6 +617,9 @@ def undo(o):
             b.save()
     if CONFIG.exists():
         keep(CONFIG)
+    unpacked = HOME / ".cache/cu29"         # copies of the apps, made again when needed
+    if unpacked.exists() and not o.dry_run and not runs("rustyfiles") and not runs("rscode"):
+        remove(unpacked)
     if o.dry_run:
         return
     tell("systemctl", "--user", "daemon-reload")
@@ -537,7 +639,7 @@ def undo(o):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, usage="./install.py [options]")
-    for name in ("undo", "dry-run", "prayers", "slack", "sound", "zsh", "touchpad", "warm", "whatsapp", "default-apps", "no-apps"):
+    for name in ("undo", "dry-run", "prayers", "slack", "sound", "zsh", "touchpad", "warm", "whatsapp", "rustyfiles", "rscode", "default-apps", "no-apps"):
         p.add_argument("--" + name, action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--city", metavar="NAME", help="the city for the weather and prayers")
     p.add_argument("--icons", choices=("cu29", "copper", "color"), help="the apps' icons: drawn for cu29, or your apps' own")

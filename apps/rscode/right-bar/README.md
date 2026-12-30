@@ -4,7 +4,7 @@ RSCode 1.151.0.6 with `right-bar.patch`. The bar on the right holds what lives i
 A click opens it, a second click closes it. Drag icons between the two bars. It follows the left one: hidden with it,
 and on the other side when the side bar is moved to the right. Off: `"workbench.secondarySideBar.activityBar": false`.
 
-Build, in a folder with room for 15 GB:
+`install.py --rscode` brings this build ready to use. To make it yourself, in a folder with room for 15 GB:
 
 1. `src/`: the RSCode source, tag v1.151.0.6. In it: `git apply right-bar.patch`. `vscode/`: the VS Code 1.151.0 source.
 2. `box/`: `Dockerfile` and `in.sh` from here. `podman build -t cu29-rscode box`

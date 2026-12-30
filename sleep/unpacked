@@ -4,6 +4,12 @@
 set -u
 name=${0##*/}
 packed=$HOME/.local/share/rustyard/apps/$name/$name.AppImage
+changed=
+ours=$HOME/.local/share/cu29-apps/$name             # from install.py --rustyfiles or --rscode
+if [ -e "$ours/$name.AppImage" ]; then
+    packed=$ours/$name.AppImage
+    [ -x "$ours/right-bar/$name" ] && changed=$ours/right-bar/$name      # our build of the program itself
+fi
 # Installed in another way: start that one, or what is usual here.
 if [ ! -e "$packed" ]; then
     unpacked_self=$HOME/.local/lib/cu29/$name
@@ -14,12 +20,14 @@ fi
 store=${CU29_UNPACKED:-$HOME/.cache/cu29/unpacked}
 unset APPIMAGE APPDIR ARGV0 OWD
 dir=$store/$name-$(stat -Lc %Y-%s "$packed") || exit 1
+[ -z "$changed" ] || dir=$dir-$(stat -Lc %Y-%s "$changed")
 
 if [ ! -x "$dir/AppRun" ]; then       # first start, or the app was updated
     mkdir -p "$store" || exec "$packed" "$@"
     exec 8>"$store/.$name.lock"; flock 8
     if [ ! -x "$dir/AppRun" ]; then
         new=$(mktemp -d "$store/.new-XXXXXX") && (cd "$new" && "$packed" --appimage-extract >/dev/null 2>&1) &&
+            { [ -z "$changed" ] || cp --reflink=auto "$changed" "$new/squashfs-root/$name"; } &&
             chmod 755 "$new/squashfs-root" && mv "$new/squashfs-root" "$dir"
         [ -n "${new:-}" ] && rm -rf "$new"
         for old in "$store/$name"-*; do    # earlier versions, unless one is still running

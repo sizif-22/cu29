@@ -36,8 +36,8 @@
     <td><img src="docs/screenshots/note.webp" alt="A message in the island"><br><b>Island.</b> Messages, volume and the charger grow out of the bar, then go back in.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/rustyfiles.webp" alt="RustyFiles in copper"><br><b>RustyFiles.</b> Copper glass, folders and file icons. Set up for you when you have it.</td>
-    <td><img src="docs/screenshots/rscode.webp" alt="RSCode in copper"><br><b>RSCode.</b> The window, the code and the terminal in the same colors. Also set up for you.</td>
+    <td><img src="docs/screenshots/rustyfiles.webp" alt="RustyFiles in copper"><br><b>RustyFiles.</b> Copper glass, folders and file icons. Set up for you when you have it, or installed with <code>--rustyfiles</code>.</td>
+    <td><img src="docs/screenshots/rscode.webp" alt="RSCode in copper"><br><b>RSCode.</b> The window, the code and the terminal in the same colors. Also set up for you, or installed with <code>--rscode</code>: our build, with a second bar on the right.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/files.webp" alt="The file manager with copper folders"><br><b>And the rest.</b> GTK 3 and 4, the terminal, copper folders and four cursors.</td>
@@ -115,6 +115,8 @@ It needs no password, and changes nothing outside your home folder. Settings you
 | `--sound` | the two sound filters. Tuned by ear on one laptop: yours may want other numbers |
 | `--zsh` | the prompt, as `~/.zshrc`. foot starts zsh, so install it or change `shell` in `foot.ini` |
 | `--touchpad` | a drag goes on when the finger reaches the edge |
+| `--rustyfiles` | gets RustyFiles, the file manager, already in copper. 38 MB |
+| `--rscode` | gets our RSCode, the code editor: in copper, with [a second bar on the right](apps/rscode/right-bar/README.md). 272 MB, for x86-64 computers |
 | `--default-apps` | folders open in RustyFiles, code and text in RSCode |
 | `--whatsapp` | WhatsApp (ZapZap): a slim copper bar, and your chats in the dock's menu |
 | `--no-apps` | leaves RSCode and RustyFiles as they are |
@@ -193,7 +195,7 @@ It needs no password, and changes nothing outside your home folder. Settings you
 ./install.py --undo
 ```
 
-This puts back every file, link and look setting that was there before. In RSCode, RustyFiles, ZapZap and your default apps it takes back only what cu29 set, so close RustyFiles and WhatsApp first. Settings you changed since go to `~/.local/state/cu29/kept-…`. Small leftovers stay in `~/.cache/cu29` and Quickshell's own state folder.
+This puts back every file, link and look setting that was there before. In RSCode, RustyFiles, ZapZap and your default apps it takes back only what cu29 set, so close RustyFiles and WhatsApp first. Settings you changed since go to `~/.local/state/cu29/kept-…`. Small leftovers stay in Quickshell's own state folder.
 
 If the desktop does not start: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F3</kbd>, log in, run the same command.
 
@@ -203,6 +205,7 @@ If the desktop does not start: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F3</kbd>,
 - **Prayer times,** only when on: the same position goes to aladhan.com.
 - **Gmail,** only with a Google account in Online Accounts: read-only, straight from Google.
 - **Slack,** only when on and connected: straight to Slack, with a key kept in your keyring.
+- **RustyFiles and RSCode,** only with `--rustyfiles` or `--rscode`: the installer downloads them from GitHub.
 
 Nothing else is sent by cu29.
 
