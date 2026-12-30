@@ -74,7 +74,7 @@ layout {
     }
 }
 
-// Maximizing and making room move on one soft spring. Minimizing is in niri/minimize.
+// Maximizing and making room move on one soft spring. Minimizing is in niri/patch.
 animations {
     window-resize {
         spring damping-ratio=0.88 stiffness=330 epsilon=0.0001
@@ -102,6 +102,9 @@ overview {
 
 // The tabs in the top bar, their keys, and the place where minimized windows wait.
 include "tabs.kdl"
+
+// An example for the special keys of one laptop. Look inside, then take the // away to use it.
+// include "laptop-keys.kdl"
 
 window-rule {
     geometry-corner-radius 20
@@ -151,7 +154,7 @@ spawn-at-startup "systemctl" "--user" "start" "oo7-daemon.service"
 // Wallpaper and nav bar.
 spawn-at-startup "qs"
 
-// Tells niri/minimize/start-niri that this start went well.
+// Tells niri/patch/start-niri that this start went well.
 spawn-sh-at-startup "sleep 8; rm -f ~/.local/state/cu29-niri-starting"
 
 // Password prompts for admin actions.
@@ -173,23 +176,12 @@ binds {
     // Windows
     Mod+O repeat=false hotkey-overlay-title="See all tabs" { toggle-overview; }
 
-    // The laptop's own keys: F7 to F12 and the star on Insert. They send either the first or the second name.
+    // Panels. A laptop's own keys for these: laptop-keys.kdl.
     Mod+P repeat=false hotkey-overlay-title="Screens" { spawn "qs" "ipc" "call" "screens" "press"; }
-    XF86Display repeat=false { spawn "qs" "ipc" "call" "screens" "press"; }
-    XF86RFKill repeat=false { spawn "qs" "ipc" "call" "air" "pressed"; }
-    XF86WLAN repeat=false { spawn "qs" "ipc" "call" "air" "pressed"; }
     Mod+I repeat=false { spawn "qs" "ipc" "call" "menu" "toggle"; }
-    XF86Tools repeat=false { spawn "qs" "ipc" "call" "menu" "toggle"; }
-    XF86ScreenSaver repeat=false { spawn-sh "exec ~/.local/lib/cu29/lock"; }
     Mod+Tab repeat=false { toggle-overview; }
-    // Some laptops send this for their "all windows" key.
-    Ctrl+Alt+Tab repeat=false { toggle-overview; }
-    XF86TaskPane repeat=false { toggle-overview; }
     Mod+C repeat=false hotkey-overlay-title="Calculator" { spawn "qs" "ipc" "call" "calc" "toggle"; }
-    XF86Calculator repeat=false { spawn "qs" "ipc" "call" "calc" "toggle"; }
     Mod+Insert repeat=false hotkey-overlay-title="Default setup" { spawn "qs" "ipc" "call" "setups" "star"; }
-    XF86Favorites repeat=false { spawn "qs" "ipc" "call" "setups" "star"; }
-    XF86Launch1 repeat=false { spawn "qs" "ipc" "call" "setups" "star"; }
     Mod+Q repeat=false { close-window; }
     Mod+Left { focus-column-left; }
     Mod+Right { focus-column-right; }

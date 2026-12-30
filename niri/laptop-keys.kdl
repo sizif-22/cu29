@@ -1,0 +1,21 @@
+// An example: the special keys of one laptop. Not used until config.kdl includes it.
+// Yours may send other names. To see them: wev, or libinput debug-events --show-keycodes
+binds {
+    // F7: screens
+    XF86Display repeat=false { spawn "qs" "ipc" "call" "screens" "press"; }
+    // F8: airplane mode. One of the two names
+    XF86RFKill repeat=false { spawn "qs" "ipc" "call" "air" "pressed"; }
+    XF86WLAN repeat=false { spawn "qs" "ipc" "call" "air" "pressed"; }
+    // F9: the menu
+    XF86Tools repeat=false { spawn "qs" "ipc" "call" "menu" "toggle"; }
+    // F10: lock
+    XF86ScreenSaver repeat=false { spawn-sh "exec ~/.local/lib/cu29/lock"; }
+    // F11: all tabs. This laptop sends Ctrl+Alt+Tab, others the second name
+    Ctrl+Alt+Tab repeat=false { toggle-overview; }
+    XF86TaskPane repeat=false { toggle-overview; }
+    // F12: calculator
+    XF86Calculator repeat=false { spawn "qs" "ipc" "call" "calc" "toggle"; }
+    // The star on Insert: your default setup. One of the two names
+    XF86Favorites repeat=false { spawn "qs" "ipc" "call" "setups" "star"; }
+    XF86Launch1 repeat=false { spawn "qs" "ipc" "call" "setups" "star"; }
+}

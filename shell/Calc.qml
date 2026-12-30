@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The calculator behind CalcPanel.qml. F12 opens and closes it.
+// The calculator behind CalcPanel.qml. Super + C opens and closes it.
 Singleton {
     id: root
     property string on: ""                      // the screen that shows it, or empty

@@ -55,7 +55,7 @@ Singleton {
             last = key;
             if (key) {
                 put(kept);
-                if (!start) Island.push({ title: other.name, body: ways.find(w => w.id === kept.way).name + ". F7 to change", glyph: "desk", seconds: 6, open: () => root.on = Panels.here(), buttons: [{ text: "Change", run: () => root.on = Panels.here() }] });
+                if (!start) Island.push({ title: other.name, body: ways.find(w => w.id === kept.way).name + ". Super + P to change", glyph: "desk", seconds: 6, open: () => root.on = Panels.here(), buttons: [{ text: "Change", run: () => root.on = Panels.here() }] });
                 return;
             }
         }

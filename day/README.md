@@ -1,7 +1,7 @@
 The panel behind the clock: `shell/Day.qml` and `shell/DayPanel.qml` show it, `day.py` fetches it.
-- City: the one of your time zone, or `day.py place "Lisbon"`. The clock panel shows it.
+- City: `"city": "Lisbon"` in `~/.config/cu29/settings.json`. Empty: the city of your time zone. The clock panel shows it, and a change counts at once. A name nobody knows gives the time zone's city.
 - Weather: open-meteo.com.
-- Prayers, off until `"prayers": true` in `~/.config/cu29/settings.json`: aladhan.com. It picks the method of the country; `"prayerMethod": 5` there chooses another. Two months are kept in `~/.cache/copper`.
+- Prayers, off until `"prayers": true` in `~/.config/cu29/settings.json`: aladhan.com. It picks the method of the country; `"prayerMethod": 5` there chooses another. Two months are kept in `~/.cache/cu29`.
   The island speaks 10 minutes before each prayer and again at the time itself. The two do not depend on each other (`Day.qml`, `remind` and `call`).
 - Meetings: the system's calendars (evolution-data-server). Mail: Gmail over IMAP, read-only, so nothing is marked as read.
 - The Google sign-in lives in Settings > Online Accounts. Nothing of it is stored here.

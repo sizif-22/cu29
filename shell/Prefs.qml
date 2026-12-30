@@ -9,6 +9,7 @@ Singleton {
     property var got: ({})
     readonly property bool prayers: got.prayers === true        // prayer times in the clock panel and the bar
     readonly property bool slack: got.slack === true            // active or away, from Slack's menu in the dock
+    readonly property string city: String(got.city ?? "")       // for the weather and prayers. Empty: the city of the time zone
     // The laptop's own devices, for the filters in sound/. Written by install.py --sound.
     readonly property string speakers: got.speakers ?? ""
     readonly property string headphones: got.headphones ?? ""

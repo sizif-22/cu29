@@ -13,7 +13,7 @@ Singleton {
     property int language: 0
     readonly property bool arabic: (languages[language] ?? "").startsWith("Arabic")
 
-    // The workspace that holds minimized windows. See niri/minimize.
+    // The workspace that holds minimized windows. See niri/patch.
     readonly property string parking: "minimized"
     readonly property var parkingId: workspaces.find(w => w.name === parking)?.id ?? -1
 

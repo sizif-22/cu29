@@ -54,6 +54,19 @@ cu_answer() {
     cu_draw; zle && zle reset-prompt
 }
 
+# ------------------------------------------------------------- the account, off until you name some
+# In ~/.zshrc.local:  cu29_accounts=(work 'you@company.example' personal 'you@home.example')
+# The prompt then shows the name whose address git would use in this folder.
+typeset -gA cu29_accounts
+typeset -g cu_account
+cu_who() {
+    cu_account=
+    (( $#cu29_accounts )) || return
+    local mail=$(git config user.email 2>/dev/null) k
+    [[ -n $mail ]] || return
+    for k in ${(ok)cu29_accounts}; do [[ $cu29_accounts[$k] == $mail ]] && { cu_account=$k; return; }; done
+}
+
 # ------------------------------------------------------------- the line
 cu_width() { local s=${(S%%)1//(\%([KF1]|)\{*\}|\%[Bbkf])}; REPLY=${(m)#s}; }
 cu_time() {
@@ -76,6 +89,7 @@ cu_draw() {
     (( cu_code )) && right+="%F{$cu[red]}✗ $cu_code%f   "
     (( cu_took >= 3 )) && { cu_time $cu_took; right+="%F{$cu[dim]}took $REPLY%f   "; }
     right+="%(1j.%F{$cu[dim]}%j in background%f   .)"
+    [[ -n $cu_account ]] && { [[ $cu_account == personal ]] && right+="%F{$cu[copper]}" || right+="%F{$cu[ice]}"; right+="● ${cu_account//\%/%%}%f"; }
     [[ -n $SSH_CONNECTION ]] && right+="   %F{$cu[red]}%n@%m%f"
     (( COLUMNS >= 70 )) && right+="   %F{$cu[faint]}%D{%H:%M}%f"
 
@@ -100,7 +114,7 @@ cu_precmd() {
         elif [[ -f $cu_dir/CHERRY_PICK_HEAD ]]; then cu_state=cherry-picking
         elif [[ -f $cu_dir/BISECT_LOG ]]; then cu_state=bisecting; fi
     fi
-    cu_draw; cu_ask
+    cu_who; cu_draw; cu_ask
 }
 # A command that was run keeps a short prompt.
 cu_short() {

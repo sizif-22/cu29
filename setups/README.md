@@ -14,5 +14,5 @@ Slack with you set active, any app, a folder, a terminal command.
 `info.py` lists Zen's spaces and RSCode's folders, and only reads. `shell/Setups.qml` opens things, `shell/SetupsPanel.qml`
 and `shell/SetupStep.qml` draw. Zen itself switches the space (`--space NAME`).
 
-The default setup opens with the star key (Insert) or Super + Insert. Choose it with "Default setup" in a setup's editor.
+The default setup opens with Super + Insert. Choose it with "Default setup" in a setup's editor.
 It is kept as `"star": true`. A setup that is the only one is the default by itself.

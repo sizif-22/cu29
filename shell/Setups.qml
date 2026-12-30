@@ -43,7 +43,7 @@ Singleton {
     function add() { const id = key(); save([...list, { id: id, name: "New setup", icon: "bolt", steps: [] }]); return id; }
     function copy(id) { const s = find(id), to = key(); save([...list, Object.assign(JSON.parse(JSON.stringify(s)), { id: to, name: s.name + " 2", made: [], star: undefined })]); return to; }
     function remove(id) { save(list.filter(s => s.id !== id)); }
-    // The one the star key opens: the marked one, or the only one.
+    // The one Super + Insert opens: the marked one, or the only one.
     readonly property var star: list.find(s => s.star) ?? (list.length === 1 && list[0].star !== false ? list[0] : null)
     function setStar(id, yes) { save(list.map(s => { const o = Object.assign({}, s); delete o.star; if (s.id === id) o.star = yes; return o; })); }
     function shift(l, at, by) { const out = [...l], to = at + by; if (to < 0 || to >= out.length) return l; out.splice(to, 0, out.splice(at, 1)[0]); return out; }

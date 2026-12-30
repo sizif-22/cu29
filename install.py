@@ -7,6 +7,7 @@
 
 Also, each only when you ask for it:
   --prayers     prayer times in the clock panel and the bar
+  --city NAME   the city for the weather and prayers. Without it: the city of your time zone
   --slack       active or away from Slack's menu in the dock
   --sound       the filters "Clear microphone" and "Fuller speakers" (laptops with their own speakers)
   --zsh         the terminal's shell settings and prompt, as ~/.zshrc
@@ -154,14 +155,14 @@ def choices(changes, dry):
     try:
         now = json.loads(file.read_text())
     except FileNotFoundError:
-        now = {"prayers": False, "slack": False}
+        now = {"city": "", "prayers": False, "slack": False}
     except ValueError:
         sys.exit(f"{file} has a mistake. Correct it, or move it away, and run this again.")
     now.update(changes)
     if not dry:
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(json.dumps(now, indent=2) + "\n")
-    print(f"  settings {short(file)}: " + ", ".join(f"{k} {'on' if v is True else 'off' if v is False else v}" for k, v in now.items()))
+        file.write_text(json.dumps(now, indent=2, ensure_ascii=False) + "\n")
+    print(f"  settings {short(file)}: " + ", ".join(f"{k} {'on' if v is True else 'off' if v is False else v or 'not set'}" for k, v in now.items()))
 
 
 def devices(speakers, mic):
@@ -198,14 +199,14 @@ def install(o):
     b = Book(o.dry_run)
     b.put(APP, program)
     b.put(HOME / ".config/quickshell", link(APP / "shell"))
-    niri = {f: (HERE / "niri" / f).read_text() for f in ("config.kdl", "tabs.kdl")}
+    niri = {f: (HERE / "niri" / f).read_text() for f in ("config.kdl", "tabs.kdl", "laptop-keys.kdl")}
     b.put(HOME / ".config/niri", lambda to: (to.mkdir(), [(to / f).write_text(t) for f, t in niri.items()]), yours=True)
     for name in ("foot", "fuzzel", "swaylock"):
         b.put(HOME / ".config" / name, copy(HERE / name), yours=True)
     b.put(HOME / ".config/gtk-3.0/gtk.css", copy(HERE / "gtk/gtk-3.css"), yours=True)
     b.put(HOME / ".config/gtk-4.0/gtk.css", copy(HERE / "gtk/gtk-4.css"), yours=True)
     b.put(HOME / ".local/share/icons/Copper", link(APP / "icons/Copper"))
-    for name, target in {"lock": "lock/cu29-lock", "start-niri": "niri/minimize/start-niri", "rscode": "sleep/unpacked", "rustyfiles": "sleep/unpacked"}.items():
+    for name, target in {"lock": "lock/cu29-lock", "start-niri": "niri/patch/start-niri", "rscode": "sleep/unpacked", "rustyfiles": "sleep/unpacked"}.items():
         b.put(HOME / ".local/lib/cu29" / name, link(APP / target))
     look = {"icon-theme": "'Copper'", "color-scheme": "'prefer-dark'", "accent-color": "'orange'"}
     if tell(sys.executable, "-c", "import cairo, PIL") is not None:
@@ -214,7 +215,7 @@ def install(o):
         look["cursor-theme"] = "'Copper-Orbit'"
     else:
         print("  skipped  the cursor: it needs python3-cairo and python3-pillow. Install them and run this again.")
-    if (HOME / ".local/lib/cu29/niri").exists():      # built with niri/minimize/build.sh
+    if (HOME / ".local/lib/cu29/niri").exists():      # built with niri/patch/build.sh
         b.put(HOME / ".config/systemd/user/niri.service.d/cu29.conf", text("[Service]\nExecStart=\nExecStart=%h/.local/lib/cu29/start-niri\n"))
 
     if o.zsh:
@@ -222,6 +223,8 @@ def install(o):
     if o.touchpad:
         b.put(HOME / ".config/libinput/plugins/edge-drag.lua", link(APP / "touchpad/edge-drag.lua"))
     changes = {k: True for k in ("prayers", "slack") if getattr(o, k)}
+    if o.city is not None:
+        changes["city"] = o.city.strip()
     services = []
     if o.sound:
         filled = (HERE / "sound/cu29-sound.conf.in").read_text().replace("@SPEAKER@", speakers).replace("@MIC@", mic)
@@ -324,6 +327,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, usage="./install.py [options]")
     for name in ("undo", "dry-run", "prayers", "slack", "sound", "zsh", "touchpad", "warm"):
         p.add_argument("--" + name, action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--city", metavar="NAME", help="the city for the weather and prayers")
     p.add_argument("--speakers", metavar="NAME", help="with --sound: the speakers, when they are not found by themselves")
     p.add_argument("--mic", metavar="NAME", help="with --sound: the microphone, likewise")
     p.add_argument("--force", action="store_true", help="go on without niri or Quickshell")

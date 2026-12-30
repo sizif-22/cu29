@@ -6,13 +6,13 @@ day.py events 2026-12            the events of that month and the days around it
 day.py mail                      unread inbox mail of the Google account in Settings > Online Accounts
 day.py watch                     the same, again each time the inbox changes
 day.py prayers 2026-12           prayer times in the city for that month and the next, from aladhan.com
-day.py place "Alexandria"        sets the city for the weather, and for the prayers if they are on
+day.py place "Lisbon"            the same as "city": "Lisbon" in settings.json: for the weather, and the prayers if they are on
 """
 import calendar, ctypes, datetime as dt, email, email.header, email.utils, imaplib, json, os, pathlib, re, signal, sys, time, urllib.parse, urllib.request
 
 CACHE = pathlib.Path.home() / ".cache/cu29"
 CHOICES = pathlib.Path.home() / ".config/cu29/settings.json"
-PLACE = pathlib.Path.home() / ".config/cu29/place.json"
+PLACE = CACHE / "place.json"      # where that city is
 MAILS = 12
 PAUSE = 3         # seconds before connecting again
 CHANGE = ("EXISTS", "EXPUNGE", "FETCH")
@@ -30,12 +30,40 @@ def get(url, **query):
 
 
 # ----------------------------------------------------------------- weather
-def place():
-    """The chosen city, or the city of the time zone. Never looks up where the computer is."""
+def choice(name):
+    """One of your choices in settings.json, or None."""
     try:
-        return json.loads(PLACE.read_text())
-    except (OSError, ValueError):
+        return json.loads(CHOICES.read_text()).get(name)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def place():
+    """The city in settings.json, or the city of the time zone. Never looks up where the computer is."""
+    city = str(choice("city") or "").strip()
+    return find(city) if city else zone_place()
+
+
+def find(city):
+    """Where the city is. Asked once, then kept."""
+    try:
+        kept = json.loads(PLACE.read_text())
+        if kept["asked"] == city:
+            return kept
+    except (OSError, ValueError, KeyError, TypeError):
         pass
+    found = get("https://geocoding-api.open-meteo.com/v1/search", name=city, count=1).get("results")
+    f = found[0] if found else None
+    # A name nobody knows: the time zone's city, whose name the panel shows.
+    p = {"name": f["name"], "country": f.get("country", ""), "lat": round(f["latitude"], 2), "lon": round(f["longitude"], 2)} if f else zone_place()
+    PLACE.parent.mkdir(parents=True, exist_ok=True)
+    new = PLACE.with_suffix(f".{os.getpid()}")
+    new.write_text(json.dumps({"asked": city, "known": bool(f), **p}))
+    new.replace(PLACE)
+    return {"known": bool(f), **p}
+
+
+def zone_place():
     zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
     for line in open("/usr/share/zoneinfo/zone.tab"):
         f = line.rstrip("\n").split("\t")
@@ -51,13 +79,17 @@ def place():
 
 
 def set_place(name):
-    found = get("https://geocoding-api.open-meteo.com/v1/search", name=name, count=1).get("results")
-    if not found:
+    p = find(name.strip()) if name.strip() else zone_place()
+    if not p.get("known", True):
         sys.exit(f"No city called {name}")
-    f = found[0]
-    PLACE.parent.mkdir(parents=True, exist_ok=True)
-    PLACE.write_text(json.dumps({"name": f["name"], "country": f.get("country", ""), "lat": round(f["latitude"], 2), "lon": round(f["longitude"], 2)}))
-    print(f"The city is now {f['name']}, {f.get('country', '')}")
+    try:
+        now = json.loads(CHOICES.read_text())
+    except FileNotFoundError:
+        now = {}
+    now["city"] = name.strip()
+    CHOICES.parent.mkdir(parents=True, exist_ok=True)
+    CHOICES.write_text(json.dumps(now, indent=2, ensure_ascii=False) + "\n")
+    print(f"The city is now {p['name']}, {p['country']}")
 
 
 def sky(code, day=True):
@@ -90,10 +122,7 @@ def prayers(month):
     unless "prayerMethod" in settings.json has the number of another one (aladhan.com/calculation-methods). Months are kept, so this works offline."""
     p = place()
     where = {"latitude": p["lat"], "longitude": p["lon"]}
-    try:
-        method = json.loads(CHOICES.read_text()).get("prayerMethod")
-    except (OSError, ValueError, AttributeError):
-        method = None
+    method = choice("prayerMethod")
     if method is not None: where["method"] = int(method)
     mark = f"{p['lat']}_{p['lon']}" + ("" if method is None else f"_{int(method)}")
     zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]

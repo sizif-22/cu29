@@ -189,7 +189,7 @@ Scope {
                             width: parent.width; height: 28
                             Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "fav"; size: 18; color: Theme.cream }
                             Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: "Default setup"; color: Theme.ink; font { family: Theme.font; pixelSize: 15 } }
-                            Text { x: 142; anchors.verticalCenter: parent.verticalCenter; text: "opens with the star key"; color: Theme.dim; font { family: Theme.font; pixelSize: 14 } }
+                            Text { x: 142; anchors.verticalCenter: parent.verticalCenter; text: "opens with Super + Insert"; color: Theme.dim; font { family: Theme.font; pixelSize: 14 } }
                             Toggle { anchors { right: parent.right; verticalCenter: parent.verticalCenter } Accessible.name: "Default setup"; on: Setups.star !== null && Setups.star.id === root.editing; onToggled: Setups.setStar(root.editing, !on) }
                         }
                         Column {

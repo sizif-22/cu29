@@ -132,7 +132,10 @@ Singleton {
     onShownChanged: if (Qt.formatDate(shown, "yyyy-MM") !== month) fetchEvents(false)
 
     function askPrayers() { if (Prefs.prayers) prayers_.running = true; }
-    Connections { target: Prefs; function onPrayersChanged() { if (Prefs.prayers) root.askPrayers(); else root.prayers = {}; } }
+    Connections { target: Prefs; function onPrayersChanged() { if (Prefs.prayers) root.askPrayers(); else root.prayers = {}; }
+        function onCityChanged() { newCity.restart(); } }
+    // Another city: ask again, once an answer for the old one is in.
+    Timer { id: newCity; interval: 300; onTriggered: { if (weather_.running || prayers_.running) { restart(); return; } root.prayers = {}; weather_.running = true; root.askPrayers(); } }
 
     function take(line) {
         let d;

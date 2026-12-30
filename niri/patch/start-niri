@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts the niri that has a working minimize button. Uses Fedora's own niri when ours is
+# Starts the niri with cu29's changes. Uses Fedora's own niri when ours is
 # missing, older than an update, or did not survive its first seconds last time.
 ours=$HOME/.local/lib/cu29/niri
 mark=$HOME/.local/state/cu29-niri-starting    # removed by niri/config.kdl after 8 seconds

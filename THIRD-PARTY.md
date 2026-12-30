@@ -2,7 +2,7 @@
 
 | Part | From | Licence |
 |---|---|---|
-| `niri/minimize/minimize.patch` | changes to niri | GPL-3.0-or-later, as niri |
+| `niri/patch/cu29-niri.patch` | changes to niri | GPL-3.0-or-later, as niri |
 | `apps/rscode/copper-theme` | RSCode's Liquid Glass theme, recolored. RSCode is derived from Visual Studio Code | Apache-2.0, with an MIT part: `LICENSE` and `NOTICE` in that folder |
 | `emoji/list.json` | English and Arabic names from Unicode CLDR | [Unicode License v3](https://www.unicode.org/license.txt), © Unicode, Inc. |
 | `emoji/list.json` | order, groups and search words from Emojibase, through GTK | [MIT](https://github.com/milesj/emojibase/blob/master/LICENSE), © Miles Johnson |

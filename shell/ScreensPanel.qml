@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 
-// Which screens to use. F7 opens it and walks on, arrows and Enter, or a click. Escape closes it.
+// Which screens to use. Super + P opens it and walks on, arrows and Enter, or a click. Escape closes it.
 Scope {
     id: root
     property var screen
