@@ -23,4 +23,4 @@ bindkey '^[[H' beginning-of-line; bindkey '^[[F' end-of-line; bindkey '^[[3~' de
 . ~/.local/share/cu29/zsh/theme.zsh
 
 # Your own additions.
-[[ -f ~/.zshrc.local ]] && . ~/.zshrc.local
+if [[ -f ~/.zshrc.local ]]; then . ~/.zshrc.local; fi

@@ -112,7 +112,7 @@ Sheet {
                 }
                 Row {
                     Repeater {
-                        model: ["Sa", "Su", "Mo", "Tu", "We", "Th", "Fr"]
+                        model: { const names = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]; return names.map((n, i) => names[(i + Day.weekStart) % 7]); }
                         Label { required property string modelData; width: 46; horizontalAlignment: Text.AlignHCenter; text: modelData; font.pixelSize: 13; color: Theme.dim }
                     }
                 }
@@ -123,7 +123,7 @@ Sheet {
                         Item {
                             id: day
                             required property int index
-                            readonly property date date: new Date(Day.shown.getFullYear(), Day.shown.getMonth(), index + 1 - (new Date(Day.shown.getFullYear(), Day.shown.getMonth(), 1).getDay() + 1) % 7)
+                            readonly property date date: new Date(Day.shown.getFullYear(), Day.shown.getMonth(), index + 1 - (new Date(Day.shown.getFullYear(), Day.shown.getMonth(), 1).getDay() + 7 - Day.weekStart) % 7)
                             readonly property bool inside: date.getMonth() === Day.shown.getMonth()
                             readonly property bool today: Day.same(date, Day.now)
                             readonly property bool chosen: Day.same(date, Day.picked)

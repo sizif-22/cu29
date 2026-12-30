@@ -63,6 +63,7 @@ Singleton {
     property date picked: new Date()
     readonly property date now: clock.date
     readonly property var english: Qt.locale("en_US")
+    readonly property int weekStart: Qt.locale().firstDayOfWeek % 7      // 0 is Sunday. From the system's region (LC_TIME)
 
     function key(d) { return Qt.formatDate(d, "yyyy-MM-dd"); }
     function same(a, b) { return key(a) === key(b); }

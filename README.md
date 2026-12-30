@@ -1,83 +1,166 @@
-# cu29
+<p align="center">
+  <img src="docs/banner.svg" width="100%" alt="cu29: an astronaut holding a stream of copper light, beside the name in dots">
+</p>
 
-**A copper desktop for [niri](https://github.com/niri-wm/niri) and [Quickshell](https://quickshell.org).**
+<p align="center">
+  <b>Cu is copper, and 29 is its number.</b><br>
+  Burnt orange and warm cream on near-black, a little ice blue, glass that lets the light through, and an astronaut.
+</p>
 
-Cu is copper, and 29 is its number. Burnt orange and warm cream on near-black, with a little ice blue, glass panels, and an astronaut.
+<p align="center">
+  <a href="#-a-look-around">Look around</a> &nbsp;•&nbsp;
+  <a href="#-install">Install</a> &nbsp;•&nbsp;
+  <a href="#-shortcuts">Shortcuts</a> &nbsp;•&nbsp;
+  <a href="#-make-it-yours">Make it yours</a> &nbsp;•&nbsp;
+  <a href="#-undo">Undo</a>
+</p>
 
-<!-- Screenshots: put them in docs/screenshots, then remove these comment marks.
-![The desktop](docs/screenshots/desktop.png)
+<p align="center"><img src="docs/screenshots/windows.webp" width="100%" alt="Two terminals side by side, their glass showing the light behind them"></p>
 
-| All apps | Clock panel |
-|---|---|
-| ![All apps](docs/screenshots/apps.png) | ![Clock panel](docs/screenshots/clock-panel.png) |
+## ◉ A look around
 
-| Player | Lock screen |
-|---|---|
-| ![Player](docs/screenshots/player.png) | ![Lock screen](docs/screenshots/lock.png) |
--->
-*Screenshots will come here.*
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/clock.webp" alt="The clock panel"><br><b>Clock.</b> Weather, calendar, today's meetings with a Join button, and unread mail.</td>
+    <td width="50%"><img src="docs/screenshots/apps.webp" alt="All apps"><br><b>All apps.</b> Type to search. Every app gets a copper tile.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/player.webp" alt="The player"><br><b>Player.</b> Whatever plays, with its cover. Hover a button to see which song it goes to.</td>
+    <td><img src="docs/screenshots/menu.webp" alt="The menu"><br><b>Menu.</b> Wi-Fi, Bluetooth, screens, sound, brightness and power.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/setups.webp" alt="Setups"><br><b>Setups.</b> One name opens a whole way of working: links, a project, a meeting, each in its tab.</td>
+    <td><img src="docs/screenshots/note.webp" alt="A message in the island"><br><b>Island.</b> Messages, volume and the charger grow out of the bar, then go back in.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/files.webp" alt="The file manager with copper folders"><br><b>Your apps too.</b> GTK 3 and 4, the terminal, copper folders and four cursors.</td>
+    <td><img src="docs/screenshots/lock.webp" alt="The lock screen"><br><b>Lock screen.</b> With swaylock behind it, if it ever fails.</td>
+  </tr>
+</table>
 
-## What it does
+<sub>Real screenshots of cu29, with a made-up person, songs, mail and meetings.</sub>
 
-- **Bar:** your tabs (named workspaces), the time, Wi-Fi, sound, battery and a menu. It hides behind a maximized window.
-- **Dock:** pin, drag and sort apps. A click opens, shows or minimizes. The right-click menu has recent folders and files.
-- **Panels:** clock (weather, calendar, meetings, unread Gmail), Wi-Fi, sound per app, Bluetooth, brightness, power, screens, calculator, emoji (English and Arabic).
-- **Island:** notifications, volume, brightness and the charger grow out of the bar.
-- **Player:** cover, seek bar, and next and previous for whatever plays.
-- **Setups:** one name opens a whole way of working: links, a project, a meeting, a terminal command, each in its tab.
-- **Lock screen,** with swaylock behind it if it ever fails.
-- **Copper everywhere:** GTK 3 and 4, foot, fuzzel, folder icons, four cursors, five wallpapers, and themes for RSCode and RustyFiles.
-- **Extras, off until you want them:** prayer times, Slack status, microphone and speaker filters, a zsh prompt, dragging past the touchpad's edge, and a Zen add-on for Anghami.
+**And also:** a dock you pin, drag and sort, with recent files in its right-click menu. Named tabs in the bar. An emoji picker that searches in English and Arabic. A calculator. Five wallpapers.
+
+<details>
+<summary><b>Extras, off until you want them</b></summary>
+<br>
+
+- **Prayer times** in the clock panel, with a reminder beside the bar.
+- **Slack:** active or away, from its menu in the dock.
+- **Sound filters:** "Clear microphone" and "Fuller speakers".
+- **A zsh prompt** with the state of your git folder, and a label for your accounts if you name them.
+- **Touchpad:** a drag goes on when your finger reaches the edge.
+- **Zen add-on** that tells the player the next song on Anghami.
 - **Changes to niri itself,** in one patch you build once: windows shrink into the dock and grow back, apps are lifted and carried to another tab or screen, and you drag them by the title bar, also onto a tab's name in the bar.
 
-## What it needs
+</details>
 
-Made and used on **Fedora 45** with **niri 26.04** and **Quickshell 0.2.1**. Other systems may work, but nobody has tried them.
+<p align="center"><img src="docs/line.svg" width="100%" alt=""></p>
+
+## ◉ Install
+
+Made on **Fedora 45** with **niri 26.04** and **Quickshell 0.2.1**. Other systems may work, but nobody has tried them.
+
+**1. Get what it needs**
 
 ```bash
 sudo dnf install niri quickshell foot fuzzel swayidle swaylock playerctl brightnessctl pulseaudio-utils wireplumber NetworkManager-tui lxqt-policykit libsecret ibm-plex-sans-fonts jetbrains-mono-fonts python3-cairo python3-pillow
 ```
 
-- The clock panel's calendar and mail use GNOME's Online Accounts (`gnome-control-center`, `evolution-data-server`).
-- Browser spaces in Setups, and floating popups, are for [Zen](https://zen-browser.app) from Flathub.
-
-## Install
-
-See first what would happen. This changes nothing:
+**2. See what would happen.** This changes nothing:
 
 ```bash
 ./install.py --dry-run
 ```
 
-Then:
+**3. Install**
 
 ```bash
 ./install.py
 ```
 
-Log out, and choose niri on the login screen. No password is needed, and nothing outside your home folder changes.
+**4.** Log out, and choose niri on the login screen.
+
+It needs no password, and changes nothing outside your home folder. Settings you already have are backed up first.
 
 | Add | For |
 |---|---|
-| `--prayers` | prayer times in the clock panel, and a reminder beside the bar |
 | `--city NAME` | another city than your time zone's |
+| `--prayers` | prayer times in the clock panel, and a reminder beside the bar |
 | `--slack` | active or away from Slack's menu in the dock ([how](menu/README.md)) |
-| `--sound` | "Clear microphone" and "Fuller speakers" in the sound panel. Tuned by ear on one laptop: yours may want other numbers |
-| `--zsh` | the terminal's prompt, as `~/.zshrc`. Your own additions go in `~/.zshrc.local`. foot starts zsh, so install it or change `shell` in `foot.ini` |
+| `--sound` | the two sound filters. Tuned by ear on one laptop: yours may want other numbers |
+| `--zsh` | the prompt, as `~/.zshrc`. foot starts zsh, so install it or change `shell` in `foot.ini` |
 | `--touchpad` | a drag goes on when the finger reaches the edge |
 | `--warm` | everyday apps load into memory after login, for a slow disk |
 
-**Your own changes:** `~/.config/niri/config.kdl` (keyboard layout, keys), `~/.config/foot`, and `~/.config/cu29/settings.json`. Run `install.py` again to update: files you changed in `~/.config` are left alone, the program itself in `~/.local/share/cu29` is replaced (also a wallpaper you put there).
+<details>
+<summary><b>For some parts you need more</b></summary>
+<br>
 
-**City,** for the weather and prayers: `"city": "Lisbon"` in `settings.json`, or `./install.py --city Lisbon`. Empty: the city of your time zone.
+- **Calendar and mail** in the clock panel use GNOME's Online Accounts: `gnome-control-center` and `evolution-data-server`.
+- **Browser spaces** in Setups, and floating popups, are for [Zen](https://zen-browser.app) from Flathub.
+- **The changes to niri** need a niri you build yourself, in a container: see [niri/patch](niri/patch/README.md). Without it the keys still move apps, but nothing is carried, and minimized windows wait on a tab of their own.
+- **RSCode and RustyFiles** have copper themes in [apps](apps/README.md).
 
-**A laptop's special keys** (screens, airplane mode, all tabs, star): an example is in `~/.config/niri/laptop-keys.kdl`. It is off until you take the `//` away before its `include` in `config.kdl`.
+</details>
 
-**Account label in the prompt,** such as `● work`: off until you name your accounts, see [zsh](zsh/README.md).
+## ◉ Shortcuts
 
-**The changes to niri** (minimizing, carrying, dragging by the title bar) need a niri you build yourself, in a container: see [niri/patch](niri/patch/README.md). Without it the keys still move apps, but nothing is carried, and minimized windows wait on a tab of their own.
+<kbd>Super</kbd> + <kbd>/</kbd> shows them all.
 
-## Undo
+| Go | |
+|---|---|
+| <kbd>Super</kbd> + <kbd>Space</kbd> | all apps, and search |
+| <kbd>Super</kbd> + <kbd>Enter</kbd> | terminal |
+| <kbd>Super</kbd> + <kbd>E</kbd> | files |
+| <kbd>Super</kbd> + <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | go to a tab. With <kbd>Shift</kbd>: take the app along |
+| <kbd>Super</kbd> + <kbd>O</kbd> or <kbd>Tab</kbd> | see all tabs |
+
+| Windows | |
+|---|---|
+| <kbd>Super</kbd> + arrows | move between windows and tabs |
+| <kbd>Super</kbd> + <kbd>Ctrl</kbd> + arrows | move the app, also to another tab or screen |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + arrows | change the order of windows |
+| <kbd>Super</kbd> + <kbd>R</kbd> | next width |
+| <kbd>Super</kbd> + <kbd>M</kbd> <kbd>F</kbd> <kbd>H</kbd> <kbd>V</kbd> <kbd>Q</kbd> | maximize, full screen, minimize, float, close |
+
+| Panels | |
+|---|---|
+| <kbd>Super</kbd> + <kbd>S</kbd> | setups. <kbd>Super</kbd> + <kbd>Insert</kbd> opens the default one |
+| <kbd>Super</kbd> + <kbd>U</kbd> | menu |
+| <kbd>Super</kbd> + <kbd>P</kbd> | screens |
+| <kbd>Super</kbd> + <kbd>C</kbd> | calculator |
+| <kbd>Super</kbd> + <kbd>.</kbd> | emoji |
+| <kbd>Super</kbd> + <kbd>N</kbd> | Wi-Fi in the terminal |
+
+| System | |
+|---|---|
+| <kbd>Super</kbd> + <kbd>L</kbd> | lock |
+| <kbd>Print</kbd>, <kbd>Alt</kbd> + <kbd>Print</kbd>, <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | screenshot of the screen, a window, a part |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | restart the bar |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> | log out |
+
+<p align="center"><img src="docs/line.svg" width="100%" alt=""></p>
+
+## ◉ Make it yours
+
+<p align="center"><img src="docs/palette.svg" width="100%" alt="The colors of cu29: ground, card, bark, copper, warm, cream, ink and ice"></p>
+
+| What | Where |
+|---|---|
+| Keyboard layout and keys | `~/.config/niri/config.kdl` |
+| Your laptop's special keys | an example is in `~/.config/niri/laptop-keys.kdl`. It is off until you take the `//` away before its `include` in `config.kdl` |
+| City | `"city": "Lisbon"` in `~/.config/cu29/settings.json`. Empty: the city of your time zone |
+| Prayer times, Slack | `"prayers"` and `"slack"` in the same file |
+| Terminal | `~/.config/foot` |
+| Zsh, account label | `~/.zshrc.local`, see [zsh](zsh/README.md) |
+| Wallpaper | five palettes, see [art](art/README.md) |
+| Cursor | Orbit and three others, see [cursors](cursors/README.md) |
+
+**Update:** run `./install.py` again. Files you changed in `~/.config` are left alone. The program itself in `~/.local/share/cu29` is replaced, also a wallpaper you put there.
+
+## ◉ Undo
 
 ```bash
 ./install.py --undo
@@ -85,35 +168,9 @@ Log out, and choose niri on the login screen. No password is needed, and nothing
 
 This puts back every file, link and look setting that was there before. Settings you changed since go to `~/.local/state/cu29/kept-…`. Small leftovers stay in `~/.cache/cu29` and Quickshell's own state folder.
 
-If the desktop does not start: Ctrl + Alt + F3, log in, run the same command.
+If the desktop does not start: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F3</kbd>, log in, run the same command.
 
-## Shortcuts
-
-| Keys | |
-|---|---|
-| Super + Space, Super + A | all apps, and search |
-| Super + Enter | terminal |
-| Super + E | files |
-| Super + 1, 2, 3 | go to a tab. With Shift: take the app along |
-| Super + arrows | move between windows and tabs |
-| Super + Ctrl + arrows | move the app, also to another tab or screen |
-| Super + Shift + arrows | change the order of windows |
-| Super + R | next width |
-| Super + M, F, H, V, Q | maximize, full screen, minimize, float, close |
-| Super + O, Super + Tab | see all tabs |
-| Super + S, Super + Insert | setups, the default setup |
-| Super + U, Super + I | menu: Bluetooth, brightness, power |
-| Super + P | screens |
-| Super + C | calculator |
-| Super + . | emoji |
-| Super + N | Wi-Fi in the terminal |
-| Super + L | lock |
-| Print, Alt + Print, Super + Shift + S | screenshot: screen, window, part |
-| Super + Shift + B | restart the bar |
-| Super + Shift + E | log out |
-| Super + / | show all keys |
-
-## What goes over the internet
+## ◉ What goes over the internet
 
 - **Weather:** your city's rough position goes to open-meteo.com. A city you name yourself is looked up there once.
 - **Prayer times,** only when on: the same position goes to aladhan.com.
@@ -122,15 +179,15 @@ If the desktop does not start: Ctrl + Alt + F3, log in, run the same command.
 
 Nothing else is sent by cu29.
 
-## Credits
+## ◉ Credits
 
 - [niri](https://github.com/niri-wm/niri), [Quickshell](https://quickshell.org), and PipeWire's filters do the hard work.
 - Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0). Prayer times: [Al Adhan](https://aladhan.com).
 - Emoji names: Unicode CLDR and [Emojibase](https://emojibase.dev), through GTK.
 - The RSCode theme is a recoloring of RSCode's Liquid Glass theme.
 - Fonts, not included: IBM Plex Sans and JetBrains Mono.
-- The wallpapers, sounds, cursors and folder icons are made by the scripts in `art/`, `cursors/` and `icons/`.
+- The wallpapers, sounds, cursors, folder icons and this page's banner are made by the scripts in `art/`, `cursors/` and `icons/`.
 
-## Licence
+**Licence:** GPL-3.0-or-later, see [LICENSE](LICENSE). Some parts come from others: [THIRD-PARTY.md](THIRD-PARTY.md).
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). Some parts come from others: [THIRD-PARTY.md](THIRD-PARTY.md).
+<p align="center"><img src="docs/line.svg" width="100%" alt=""></p>
