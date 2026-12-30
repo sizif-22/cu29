@@ -176,7 +176,7 @@ It needs no password, and changes nothing outside your home folder. Settings you
 |---|---|
 | Keyboard layout and keys | `~/.config/niri/config.kdl` |
 | Your laptop's special keys | an example is in `~/.config/niri/laptop-keys.kdl`. It is off until you take the `//` away before its `include` in `config.kdl` |
-| App icons | `"icons"` in `~/.config/cu29/settings.json`. `"copper"`: your own apps' icons in copper tones. `"color"`: as they are. `"lines"`: line icons drawn for cu29 |
+| App icons | `"icons"` in `~/.config/cu29/settings.json`. `"copper"`: your own apps' icons in copper tones. `"color"`: as they are. `"lines"`: line icons drawn for cu29. The terminal always has ours |
 | City | `"city": "Lisbon"` in the same file. Empty: the city of your time zone |
 | Prayer times, Slack | `"prayers"` and `"slack"` in the same file |
 | Terminal | `~/.config/foot` |

@@ -13,7 +13,8 @@ Rectangle {
     readonly property bool tinted: Prefs.icons !== "color"
     // These have a mask that Qt cannot draw: they would be plain squares.
     readonly property bool masked: ["org.gnome.Decibels", "org.gnome.Snapshot", "org.gnome.Loupe"].includes(icon) || !tinted && icon === "org.gnome.Connections"
-    readonly property bool own: icon !== "" && (glyph === "" || Prefs.icons !== "lines" && !masked)
+    // The terminal keeps our logo, whatever program is behind it.
+    readonly property bool own: icon !== "" && glyph !== "term" && (glyph === "" || Prefs.icons !== "lines" && !masked)
     readonly property string simple: own && tinted && !icon.startsWith("/") ? Quickshell.iconPath(icon + "-symbolic", true) : ""
     readonly property string source: simple !== "" ? simple : !own ? "" : icon.startsWith("/") ? "file://" + icon : Quickshell.iconPath(icon, true)
     readonly property bool found: source !== "" && picture.status !== Image.Error

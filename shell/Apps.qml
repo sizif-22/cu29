@@ -87,7 +87,7 @@ Singleton {
 
     // Doubles and helpers that would only add noise to the all-apps screen.
     readonly property var hidden: ["footclient", "foot-server", "gnome-system-monitor-kde"]
-    readonly property var names: ({ "rustyard-rustyfiles": "RustyFiles", "org.gnome.baobab": "Disk Usage", "org.fedoraproject.MediaWriter": "Media Writer", "org.gnome.ColorProfileViewer": "Color Profiles", "com.rtosta.zapzap": "WhatsApp" })
+    readonly property var names: ({ "foot": "Terminal", "rustyard-rustyfiles": "RustyFiles", "org.gnome.baobab": "Disk Usage", "org.fedoraproject.MediaWriter": "Media Writer", "org.gnome.ColorProfileViewer": "Color Profiles", "com.rtosta.zapzap": "WhatsApp" })
 
     function label(e) { return names[e.id] ?? e.name; }
     // Quickshell lists an app again each time programs are installed or removed: keep the newest copy.
