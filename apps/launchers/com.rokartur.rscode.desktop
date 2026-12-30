@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=RSCode
+GenericName=Code Editor
+Exec=@LIB@/rscode %F
+Icon=rscode
+Terminal=false
+Categories=Development;TextEditor;IDE;
+MimeType=text/plain;text/markdown;text/x-python;text/x-python3;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/rust;text/x-rust;text/x-go;text/x-java;text/x-makefile;text/x-cmake;text/x-log;text/x-qml;text/x-lua;text/x-sass;text/x-scss;text/css;text/javascript;application/javascript;application/json;application/toml;application/yaml;application/x-yaml;application/xml;text/xml;application/sql;application/x-shellscript;text/vnd.trolltech.linguist;application/x-php;application/x-ruby;text/x-typescript;application/typescript;
+NoDisplay=true
+StartupWMClass=com.rokartur.rscode

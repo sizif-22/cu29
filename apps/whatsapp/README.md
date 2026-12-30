@@ -1,5 +1,7 @@
 WhatsApp runs in ZapZap (Flathub, com.rtosta.zapzap), a window around WhatsApp Web.
 
+`install.py --whatsapp` does the hidden start, the bar and the `[system]` settings. The file limit and the donation message are up to you.
+
 - `com.rtosta.zapzap.desktop` belongs in `~/.config/autostart`: it starts hidden at login, so it stays connected.
 - Closing the window keeps it running. To end it: `flatpak kill com.rtosta.zapzap`.
 - Files: only Downloads. `flatpak override --user --nofilesystem=xdg-documents --nofilesystem=xdg-pictures com.rtosta.zapzap`

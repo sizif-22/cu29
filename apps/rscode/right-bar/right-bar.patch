@@ -1,0 +1,392 @@
+diff --git a/native/crates/app/src/workbench.rs b/native/crates/app/src/workbench.rs
+index 1b48d07..85a494c 100644
+--- a/native/crates/app/src/workbench.rs
++++ b/native/crates/app/src/workbench.rs
+@@ -71,6 +71,7 @@ mod editor_commands;
+ mod editor_menus;
+ mod add_tab;
+ pub(crate) mod editor_options;
++mod right_activity_bar;
+ mod side_by_side_editor;
+ mod editor_type_picker;
+ mod breadcrumbs;
+diff --git a/native/crates/app/src/workbench/activity_bar_menu.rs b/native/crates/app/src/workbench/activity_bar_menu.rs
+index b231a73..e17c578 100644
+--- a/native/crates/app/src/workbench/activity_bar_menu.rs
++++ b/native/crates/app/src/workbench/activity_bar_menu.rs
+@@ -10,6 +10,7 @@ use gpui::{App, AppContext, Bounds, Context, Div, DragMoveEvent, InteractiveElem
+ use serde_json::{Value, json};
+ use storage::Storage;
+ 
++use super::right_activity_bar::is_vertical;
+ use super::Workbench;
+ use super::layout::Part;
+ use super::panel::DraggedComposite;
+@@ -86,7 +87,7 @@ fn composite_container(item: &'static str) -> &'static str {
+ 
+ /// compositeBarActions.ts `updateFromDragging`: the outer 40% zones force the side, between them `last` stays.
+ fn before_in(bar: &str, bounds: Bounds<Pixels>, pointer: Point<Pixels>, last: Option<bool>) -> bool {
+-    let (pos, start, end) = if bar == "activity" {
++    let (pos, start, end) = if is_vertical(bar) {
+         (pointer.y, bounds.top(), bounds.bottom())
+     } else {
+         (pointer.x, bounds.left(), bounds.right())
+@@ -556,7 +557,7 @@ impl Workbench {
+ 
+     /// compositeBar.ts `onDrop`: the item (`visibleItems`, pinned or not) at the bar's end nearest `pos`, and whether before it.
+     fn bar_end(&self, bar: &'static str, part: Part, pos: Point<Pixels>) -> Option<(&'static str, bool)> {
+-        let front = self.drawn_action_bar_extent(bar).is_some_and(|items| if bar == "activity" { pos.y < items.top() } else { pos.x < items.left() });
++        let front = self.drawn_action_bar_extent(bar).is_some_and(|items| if is_vertical(bar) { pos.y < items.top() } else { pos.x < items.left() });
+         let mut items = self.bar_items(part).into_iter().map(|(id, _)| id);
+         if front { items.next() } else { items.last() }.map(|id| (id, front))
+     }
+@@ -564,7 +565,7 @@ impl Workbench {
+     /// compositeBar.ts `CompositeBarDndCallbacks.onDragOver`: the end line of a drag in the bar outside its items.
+     fn bar_end_insert(&self, bar: &'static str, part: Part, bounds: Bounds<Pixels>, pos: Point<Pixels>) -> Option<(&'static str, bool)> {
+         let items = self.drawn_action_bar_extent(bar).filter(|_| bounds.contains(&pos))?;
+-        let over_items = if bar == "activity" { pos.y >= items.top() && pos.y <= items.bottom() } else { pos.x >= items.left() && pos.x <= items.right() };
++        let over_items = if is_vertical(bar) { pos.y >= items.top() && pos.y <= items.bottom() } else { pos.x >= items.left() && pos.x <= items.right() };
+         if over_items { None } else { self.bar_end(bar, part, pos) }
+     }
+ 
+@@ -635,13 +636,13 @@ impl Workbench {
+     /// across the vertical activity bar's item at its top or bottom.
+     pub(super) fn bar_insert_line(&self, bar: &'static str, part: Part, before: bool) -> Div {
+         let color = match part {
+-            _ if bar == "activity" => "activityBar.dropBorder",
++            _ if is_vertical(bar) => "activityBar.dropBorder",
+             Part::Panel => "panel.dropBorder",
+             Part::AuxiliaryBar if self.icon_composite_bar(part).is_none() => "panel.dropBorder",
+             _ => "activityBarTop.dropBorder",
+         };
+         let line = div().absolute().bg(self.color(color)).debug_selector(move || format!("bar-insert-{}", if before { "before" } else { "after" }));
+-        if bar == "activity" {
++        if is_vertical(bar) {
+             return line.left_0().right_0().h(px(2.)).when(before, |line| line.top_0()).when(!before, |line| line.bottom_0());
+         }
+         line.top(gpui::relative(0.5)).mt(px(-12.)).w(px(2.)).h(px(24.)).when(before, |line| line.left(px(-1.))).when(!before, |line| line.right(px(-1.)))
+diff --git a/native/crates/app/src/workbench/panel.rs b/native/crates/app/src/workbench/panel.rs
+index a9710ca..8c1a5ba 100644
+--- a/native/crates/app/src/workbench/panel.rs
++++ b/native/crates/app/src/workbench/panel.rs
+@@ -585,6 +585,10 @@ impl Workbench {
+     /// auxiliaryBarPart.ts `shouldShowCompositeBar`: with `workbench.activityBar.autoHide` the secondary side bar
+     /// hides its composite bar while it has one container, at any activity bar location (1.148).
+     pub(super) fn composite_bar_auto_hidden(&self, part: Part) -> bool {
++        // The right activity bar shows the containers.
++        if part == Part::AuxiliaryBar && self.right_activity_bar_visible() {
++            return true;
++        }
+         part == Part::AuxiliaryBar && self.setting("workbench.activityBar.autoHide") == true && self.part_tabs(part).len() <= 1
+     }
+ 
+@@ -712,7 +716,10 @@ impl Workbench {
+     fn pane_composite_card(&self, part: Part, background: &str) -> Div {
+         let card = div().flex_1().min_w_0().flex().flex_col().overflow_hidden().border_1().bg(self.color(background));
+         if !self.compact_density() {
+-            return card.rounded(px(8.)).border_color(self.color(if part == Part::Panel { "surface.border" } else { self.theme.side_bar_card_border() }));
++            // Beside the right activity bar the card ends as the side bar's does beside the left one.
++            let meets_bar = part == Part::AuxiliaryBar && self.right_activity_bar_visible();
++            let card = if meets_bar { card.border_r_0().pr(px(1.)).rounded_l(px(8.)) } else { card.rounded(px(8.)) };
++            return card.border_color(self.color(if part == Part::Panel { "surface.border" } else { self.theme.side_bar_card_border() }));
+         }
+         let stroke = if part == Part::Panel { "modernPanel.border" } else { self.theme.side_bar_card_border() };
+         card.border_color(gpui::transparent_black()).child(self.compact_card_strokes(stroke, [false, true, true, self.part_at_left_edge(part)], true))
+diff --git a/native/crates/app/src/workbench/part_grid.rs b/native/crates/app/src/workbench/part_grid.rs
+index 3a29bea..4bb9fa3 100644
+--- a/native/crates/app/src/workbench/part_grid.rs
++++ b/native/crates/app/src/workbench/part_grid.rs
+@@ -536,7 +536,8 @@ impl Workbench {
+     pub(super) fn middle_section(&mut self, viewport: Size<Pixels>, window: &mut Window, cx: &mut Context<Self>) -> Div {
+         let status_bar_height = if self.is_status_bar_visible() { self.status_bar_height() } else { 0. };
+         let above = TITLE_BAR_HEIGHT + self.banner_height();
+-        let (width, height) = (f32::from(viewport.width), f32::from(viewport.height) - above - status_bar_height);
++        let bar = self.right_activity_bar_width();
++        let (width, height) = (f32::from(viewport.width) - bar, f32::from(viewport.height) - above - status_bar_height);
+         let activity_bar_visible = self.is_part_visible(Part::ActivityBar);
+         let stored = self.stored_arrangement();
+         if self.part_grid.grid.is_none() {
+@@ -570,7 +571,10 @@ impl Workbench {
+         self.sync_tree_views(cx);
+         let mut section = div().relative().h(px(height)).flex_none();
+         for &(part, rect) in &parts {
+-            let [left, top, right, bottom] = if compact { [0.; 4] } else { card_margins(part, rect, &parts, arrangement, width, height, false) };
++            let [left, top, mut right, bottom] = if compact { [0.; 4] } else { card_margins(part, rect, &parts, arrangement, width, height, false) };
++            if bar > 0. && part == Part::AuxiliaryBar {
++                right = 0.;
++            }
+             let content = self.part_view(CachedPart::Grid(part), cx);
+             let [x, y, w, h] = rect;
+             section = section.child(div().absolute().left(px(x)).top(px(y)).w(px(w)).h(px(h)).flex().pl(px(left)).pt(px(top)).pr(px(right)).pb(px(bottom)).child(content));
+@@ -579,10 +583,15 @@ impl Workbench {
+         // side bar's or the panel's; in compact density only the border (the event target is then the `.part` itself).
+         let outer_right = parts.iter().filter(|(_, [x, _, w, _])| x + w >= width - 0.5).map(|(_, [_, y, _, h])| (*y, y + h));
+         let span = outer_right.reduce(|(top, bottom), (y, end)| (top.min(y), bottom.max(end)));
+-        if let Some((top, bottom)) = span {
++        if let Some((top, bottom)) = span.filter(|_| bar == 0.) {
+             let gutter = if compact { 1. } else { super::layout::CARD_MARGIN + 1. };
+             section = section.child(self.edge_scrollbar_gutter(width - gutter, top, gutter, bottom - top, cx));
+         }
++        if bar > 0. {
++            let margin = if compact { 0. } else { super::layout::CARD_MARGIN };
++            let content = self.part_view(CachedPart::RightActivityBar, cx);
++            section = section.child(div().absolute().left(px(width)).top_0().w(px(bar)).h(px(height)).flex().pr(px(margin)).pb(px(margin)).child(content));
++        }
+         let section = section
+             .children(sashes.into_iter().map(|(sash, state, bounds)| self.part_sash(sash, state, bounds, cx)))
+             .when(dragging, |section| section.child(self.part_sash_drag(cx)))
+diff --git a/native/crates/app/src/workbench/part_grid/tests.rs b/native/crates/app/src/workbench/part_grid/tests.rs
+index 7b2da32..5dd209e 100644
+--- a/native/crates/app/src/workbench/part_grid/tests.rs
++++ b/native/crates/app/src/workbench/part_grid/tests.rs
+@@ -614,3 +614,68 @@ fn the_appearance_menu_checks_secondary_side_bar_while_the_auxiliary_bar_shows(c
+     assert!(workbench.read_with(window_cx, |workbench, _| workbench.is_part_visible(Part::AuxiliaryBar)));
+     assert_eq!(checked(window_cx), Some(true));
+ }
++
++/// right_activity_bar.rs: the window's right edge holds a second activity bar as wide as the left one; a click on its
++/// item opens the secondary side bar flush beside it, a second one closes it, and a drag from the left bar moves the
++/// container to it.
++#[gpui::test]
++fn a_right_activity_bar_opens_closes_and_takes_containers(cx: &mut TestAppContext) {
++    use super::super::right_activity_bar::RIGHT_ACTIVITY_BAR;
++    let (stores, dir) = (stores(), std::env::temp_dir().join(format!("rscode-right-bar-{}", std::process::id())));
++    std::fs::create_dir_all(dir.join("User")).unwrap();
++    std::fs::write(dir.join("User/settings.json"), r#"{ "workbench.secondarySideBar.activityBar": true }"#).unwrap();
++    let (workbench, cx) = open(None, &stores, cx);
++    let draw = |cx: &mut VisualTestContext| {
++        for _ in 0..2 {
++            cx.update(|window, cx| {
++                window.refresh();
++                drop(window.draw(cx));
++            });
++        }
++        cx.run_until_parked();
++    };
++    draw(cx);
++    assert!(cx.debug_bounds("right-activity-bar").is_none(), "off in upstream's tests");
++    let settings = config::service::Settings::load(config::registry::Registry::with_extensions(&[]), dir.join("User"), None);
++    workbench.update(cx, |workbench, cx| {
++        *workbench.settings.lock().unwrap() = settings;
++        cx.notify();
++    });
++    draw(cx);
++    let window_width = cx.update(|window, _| window.viewport_size().width);
++    let bar = cx.debug_bounds("right-activity-bar").expect("the right bar without a container");
++    assert_eq!((bar.size.width, bar.right()), (px(44.), window_width - px(4.)));
++    let grid_width = |cx: &mut VisualTestContext| workbench.read_with(cx, |workbench, _| workbench.part_grid.grid.as_ref().unwrap().dimensions()[0]);
++    assert_eq!(px(grid_width(cx)), window_width - px(48.));
++
++    // Dragged from the left bar to the empty right one.
++    let search = "workbench.view.search";
++    let (from, to) = (cx.debug_bounds(search).expect("Search on the left").center(), bar.center());
++    cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
++    cx.simulate_mouse_move(from + point(px(0.), px(12.)), MouseButton::Left, Modifiers::none());
++    cx.simulate_mouse_move(to, MouseButton::Left, Modifiers::none());
++    draw(cx);
++    cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
++    draw(cx);
++    let state = |cx: &mut VisualTestContext| workbench.read_with(cx, |workbench, _| (workbench.container_location(search), workbench.is_part_visible(Part::AuxiliaryBar), workbench.active_container_in(Part::AuxiliaryBar)));
++    assert_eq!(state(cx), (Part::AuxiliaryBar, true, Some(search)));
++    assert!(cx.debug_bounds("right-workbench.view.search").is_some(), "its icon is on the right");
++
++    // The side bar ends where the bar starts, and it has no tabs of its own.
++    let [x, _, width, _] = workbench.read_with(cx, |workbench, _| workbench.part_grid.grid.as_ref().unwrap().part_bounds(Part::AuxiliaryBar).unwrap());
++    assert_eq!(px(x + width), cx.debug_bounds("right-activity-bar").unwrap().left());
++    assert!(workbench.read_with(cx, |workbench, _| workbench.composite_bar_auto_hidden(Part::AuxiliaryBar)));
++
++    let click = |cx: &mut VisualTestContext| {
++        let item = cx.debug_bounds("right-workbench.view.search").unwrap().center();
++        cx.simulate_click(item, Modifiers::none());
++        draw(cx);
++    };
++    click(cx);
++    assert_eq!(state(cx).1, false, "the open container's icon closes the side bar");
++    assert!(cx.debug_bounds("right-activity-bar").is_some(), "and the bar stays");
++    click(cx);
++    assert_eq!(state(cx).1, true);
++    workbench.update_in(cx, |workbench, window, cx| assert!(workbench.focus_action_bar(RIGHT_ACTIVITY_BAR, window, cx)));
++    std::fs::remove_dir_all(&dir).unwrap();
++}
+diff --git a/native/crates/app/src/workbench/part_navigation.rs b/native/crates/app/src/workbench/part_navigation.rs
+index d3fa16d..d71178b 100644
+--- a/native/crates/app/src/workbench/part_navigation.rs
++++ b/native/crates/app/src/workbench/part_navigation.rs
+@@ -72,7 +72,7 @@ impl Workbench {
+     pub(super) fn focused_part_but_editor(&self, view: Option<&'static str>, window: &Window) -> Option<Option<FocusPart>> {
+         let bar = self.focused_action_bar(window);
+         match bar {
+-            Some("activity" | "activity-menubar" | "global-activity") => return Some(Some(FocusPart::ActivityBar)),
++            Some("activity" | "activity-menubar" | "global-activity" | super::right_activity_bar::RIGHT_ACTIVITY_BAR) => return Some(Some(FocusPart::ActivityBar)),
+             Some(super::side_bar::COMPACT_ACTIVITY_BAR) => return Some(Some(FocusPart::SideBar)),
+             Some(bar) if super::panel::PANEL_TITLE_BARS.contains(&bar) => return Some(Some(FocusPart::Panel)),
+             Some(bar) if super::panel::AUXILIARY_BAR_TITLE_BARS.contains(&bar) => return Some(Some(FocusPart::AuxiliaryBar)),
+diff --git a/native/crates/app/src/workbench/part_view.rs b/native/crates/app/src/workbench/part_view.rs
+index a25dc8b..74bf6ef 100644
+--- a/native/crates/app/src/workbench/part_view.rs
++++ b/native/crates/app/src/workbench/part_view.rs
+@@ -16,6 +16,7 @@ mod tests;
+ #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+ pub(super) enum CachedPart {
+     Grid(Part),
++    RightActivityBar,
+     TitleBar,
+     StatusBar,
+ }
+@@ -60,7 +61,7 @@ impl Workbench {
+     /// The cached view of `part`, made on its first draw.
+     pub(super) fn part_view(&mut self, part: CachedPart, cx: &mut Context<Self>) -> AnyElement {
+         let style = match part {
+-            CachedPart::Grid(_) => StyleRefinement::default().flex_1().min_w_0(),
++            CachedPart::Grid(_) | CachedPart::RightActivityBar => StyleRefinement::default().flex_1().min_w_0(),
+             CachedPart::TitleBar => StyleRefinement::default().w_full().h(px(self.title_bar_height(false))).flex_none(),
+             CachedPart::StatusBar => StyleRefinement::default().w_full().h(px(self.status_bar_height())).flex_none(),
+         };
+@@ -74,6 +75,7 @@ impl Workbench {
+     fn part_shown(&self, part: CachedPart, window: &Window) -> bool {
+         match part {
+             CachedPart::Grid(part) => self.is_part_visible(part),
++            CachedPart::RightActivityBar => self.right_activity_bar_visible(),
+             CachedPart::TitleBar => self.shows_custom_title_bar(window),
+             CachedPart::StatusBar => self.is_status_bar_visible(),
+         }
+@@ -202,6 +204,7 @@ impl Workbench {
+             CachedPart::Grid(Part::Panel) => self.panel_part(window, cx),
+             CachedPart::Grid(Part::ActivityBar) => self.activity_bar(window, cx),
+             CachedPart::Grid(Part::AuxiliaryBar) => self.auxiliary_bar_part(window, cx),
++            CachedPart::RightActivityBar => self.right_activity_bar(window, cx),
+             // The title and the status bar's editor items follow the main part's active editor (windowTitle.ts and
+             // editorStatus.ts are scoped to the window's part).
+             CachedPart::TitleBar => {
+diff --git a/native/crates/app/src/workbench/right_activity_bar.rs b/native/crates/app/src/workbench/right_activity_bar.rs
+new file mode 100644
+index 0000000..46790e3
+--- /dev/null
++++ b/native/crates/app/src/workbench/right_activity_bar.rs
+@@ -0,0 +1,113 @@
++//! A second activity bar at the window's right edge (not in upstream): the secondary side bar's containers as the
++//! same icons, with the same clicks, menus and drags as the activity bar on the left. It stands beside the parts'
++//! grid, which gets the window's width without it. While it shows, the secondary side bar has a title and no tabs.
++//! `"workbench.secondarySideBar.activityBar": false` turns it off.
++
++use gpui::{AppContext, ClickEvent, Context, Div, InteractiveElement, MouseButton, MouseDownEvent, ParentElement, Rgba, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px};
++
++use super::Workbench;
++use super::hover::{HoverOptions, HoverPosition};
++use super::layout::{ACTIVITY_BAR_WIDTH, COMPACT_ACTIVITY_BAR_WIDTH, Part, Position};
++use super::panel::DraggedComposite;
++use super::search_view::SideBarView;
++use super::side_bar::VIEW_CONTAINERS;
++use super::view_containers::ContainerIcon;
++
++/// The bar's name among the action bars, beside `activity` for the left one.
++pub(super) const RIGHT_ACTIVITY_BAR: &str = "activity-right";
++const SETTING: &str = "workbench.secondarySideBar.activityBar";
++
++/// Whether the items of `bar` stand below each other.
++pub(super) fn is_vertical(bar: &str) -> bool {
++    bar == "activity" || bar == RIGHT_ACTIVITY_BAR
++}
++
++impl Workbench {
++    /// It shows with the left one, while the secondary side bar is on the right. Upstream's tests measure the window
++    /// without it, so there it has to be turned on.
++    pub(super) fn right_activity_bar_visible(&self) -> bool {
++        self.setting(SETTING).as_bool().unwrap_or(!cfg!(test)) && self.arrangement().side_bar == Position::Left && self.is_part_visible(Part::ActivityBar)
++    }
++
++    /// The width it takes from the grid, its outer margin included.
++    pub(super) fn right_activity_bar_width(&self) -> f32 {
++        match (self.right_activity_bar_visible(), self.compact_density()) {
++            (false, _) => 0.,
++            (true, false) => ACTIVITY_BAR_WIDTH,
++            (true, true) => COMPACT_ACTIVITY_BAR_WIDTH,
++        }
++    }
++
++    pub(super) fn right_activity_bar(&self, window: &Window, cx: &mut Context<Self>) -> Div {
++        let open = self.is_part_visible(Part::AuxiliaryBar);
++        let checked = self.active_container_in(Part::AuxiliaryBar).filter(|_| open);
++        let compact = self.compact_density();
++        let mut items = Vec::new();
++        for tab in self.part_tabs(Part::AuxiliaryBar) {
++            let (id, title) = (tab.id, tab.title);
++            let active = checked == Some(id);
++            let icon = self.right_activity_icon(id, active, self.activity_item_foreground(RIGHT_ACTIVITY_BAR, id, window, cx));
++            let foreground = self.color(if active { "modernActivityBarItem.activeForeground" } else { "activityBar.inactiveForeground" });
++            let dragged = DraggedComposite { id, label: title.into(), icon: Some(self.compact_activity_drag_icon(id)), foreground, background: self.color("modernActivityBar.background") };
++            let item = self.action_bar_item(RIGHT_ACTIVITY_BAR, id, icon.id(id), cx)
++                .debug_selector(move || format!("right-{id}"))
++                .role(gpui::Role::Button)
++                .aria_label(title)
++                .group(super::ACTIVITY_ITEM_GROUP)
++                .cursor_pointer()
++                .child(self.composite_hover(title, id, HoverOptions::composite_bar(HoverPosition::Left)))
++                .children(self.container_activity_badge(id, false))
++                .on_drag(dragged, |dragged, _, _, cx| cx.new(|_| dragged.clone()))
++                .on_click(cx.listener(move |workbench, event: &ClickEvent, window, cx| workbench.right_activity_item_clicked(active, id, event, window, cx)));
++            let item = self.with_composite_menu(item, RIGHT_ACTIVITY_BAR, id, Part::AuxiliaryBar, cx);
++            items.push(self.with_composite_drop(item, RIGHT_ACTIVITY_BAR, id, Part::AuxiliaryBar, cx));
++        }
++        let bar = div()
++            .w(px(if compact { COMPACT_ACTIVITY_BAR_WIDTH } else { 44. }))
++            .debug_selector(|| "right-activity-bar".into())
++            .flex()
++            .flex_col()
++            .items_center()
++            .py(px(if compact { 1. } else { 3. }))
++            .border_1()
++            .bg(self.color(if window.is_window_active() { "modernActivityBar.background" } else { "modernActivityBar.inactiveBackground" }))
++            .map(|bar| match compact {
++                true => bar.border_color(gpui::transparent_black()).child(self.compact_card_strokes("modernActivityBar.border", [true; 4], true)),
++                false => bar.border_color(self.color("modernActivityBar.border")).when(open, |bar| bar.rounded_r(px(8.))).when(!open, |bar| bar.rounded(px(8.))),
++            })
++            .child(self.action_bar(RIGHT_ACTIVITY_BAR, true, div().w_full().flex().flex_col().items_center().gap(px(if compact { 4. } else { 8. })).children(items), cx));
++        self.with_bar_end_drop(RIGHT_ACTIVITY_BAR, bar, Part::AuxiliaryBar, cx)
++            .on_mouse_down(MouseButton::Right, cx.listener(|workbench, event: &MouseDownEvent, window, cx| workbench.show_bar_context_menu(Part::AuxiliaryBar, event.position, window, cx)))
++    }
++
++    /// As `activity_item_clicked`: a double click runs once, and the active container's icon hides its side bar.
++    fn right_activity_item_clicked(&mut self, active: bool, id: &'static str, event: &ClickEvent, window: &mut Window, cx: &mut Context<Self>) {
++        if event.click_count() > 1 {
++            return;
++        }
++        if active && self.setting("workbench.activityBar.iconClickBehavior") != "focus" {
++            self.execute_command("workbench.action.closeAuxiliaryBar", Vec::new(), window, cx);
++        } else {
++            self.open_container_tab(id, window, cx);
++        }
++    }
++
++    /// `compact_activity_icon`'s icon at the activity bar's size.
++    fn right_activity_icon(&self, container: &'static str, active: bool, inactive: Rgba) -> Div {
++        let named = |name: &str| if active { self.active_view_icon(name) } else { self.inactive_view_icon(name, inactive) };
++        if let Some((_, icon, ..)) = VIEW_CONTAINERS.into_iter().find(|(_, _, _, command, _)| *command == container) {
++            return named(icon);
++        }
++        match self.compact_activity_view(container) {
++            SideBarView::Testing => named("beaker"),
++            SideBarView::Contributed(id) => match &self.tree_views.containers.iter().find(|contributed| contributed.id == id).expect("a contributed container").icon {
++                ContainerIcon::Codicon(name) => named(name),
++                icon => {
++                    let color = if active { self.color("modernActivityBarItem.activeForeground") } else { inactive };
++                    div().size(px(36.)).flex().items_center().justify_center().child(icon.file_svg().expect("a file icon").mask().size(px(24.)).text_color(color))
++                }
++            },
++            _ => named(self.container_codicon(container)),
++        }
++    }
++}
+diff --git a/native/crates/app/src/workbench/side_bar.rs b/native/crates/app/src/workbench/side_bar.rs
+index cfed36f..8c503e2 100644
+--- a/native/crates/app/src/workbench/side_bar.rs
++++ b/native/crates/app/src/workbench/side_bar.rs
+@@ -240,7 +240,7 @@ impl Workbench {
+     }
+ 
+     /// viewPane.ts `getIcon` of a panel container's or a generated container's first view.
+-    fn container_codicon(&self, container: &str) -> &'static str {
++    pub(super) fn container_codicon(&self, container: &str) -> &'static str {
+         match self.panel.views.iter().find(|view| view.id == container) {
+             Some(view) => self.view_container_icon(view.view_id),
+             None => self.generated_container_view(container).expect("a container with a view").icon,

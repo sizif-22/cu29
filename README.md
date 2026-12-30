@@ -33,7 +33,11 @@
     <td><img src="docs/screenshots/note.webp" alt="A message in the island"><br><b>Island.</b> Messages, volume and the charger grow out of the bar, then go back in.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/files.webp" alt="The file manager with copper folders"><br><b>Your apps too.</b> GTK 3 and 4, the terminal, copper folders and four cursors.</td>
+    <td><img src="docs/screenshots/rustyfiles.webp" alt="RustyFiles in copper"><br><b>RustyFiles.</b> Copper glass, folders and file icons. Set up for you when you have it.</td>
+    <td><img src="docs/screenshots/rscode.webp" alt="RSCode in copper"><br><b>RSCode.</b> The window, the code and the terminal in the same colors. Also set up for you.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/files.webp" alt="The file manager with copper folders"><br><b>And the rest.</b> GTK 3 and 4, the terminal, copper folders and four cursors.</td>
     <td><img src="docs/screenshots/lock.webp" alt="The lock screen"><br><b>Lock screen.</b> With swaylock behind it, if it ever fails.</td>
   </tr>
 </table>
@@ -92,6 +96,9 @@ It needs no password, and changes nothing outside your home folder. Settings you
 | `--sound` | the two sound filters. Tuned by ear on one laptop: yours may want other numbers |
 | `--zsh` | the prompt, as `~/.zshrc`. foot starts zsh, so install it or change `shell` in `foot.ini` |
 | `--touchpad` | a drag goes on when the finger reaches the edge |
+| `--default-apps` | folders open in RustyFiles, code and text in RSCode |
+| `--whatsapp` | WhatsApp (ZapZap): a slim copper bar, and your chats in the dock's menu |
+| `--no-apps` | leaves RSCode and RustyFiles as they are |
 | `--warm` | everyday apps load into memory after login, for a slow disk |
 
 <details>
@@ -101,7 +108,7 @@ It needs no password, and changes nothing outside your home folder. Settings you
 - **Calendar and mail** in the clock panel use GNOME's Online Accounts: `gnome-control-center` and `evolution-data-server`.
 - **Browser spaces** in Setups, and floating popups, are for [Zen](https://zen-browser.app) from Flathub.
 - **The changes to niri** need a niri you build yourself, in a container: see [niri/patch](niri/patch/README.md). Without it the keys still move apps, but nothing is carried, and minimized windows wait on a tab of their own.
-- **RSCode and RustyFiles** have copper themes in [apps](apps/README.md).
+- **RSCode's second activity bar**, on the right, is a change to RSCode that you build: [apps/rscode/right-bar](apps/rscode/right-bar/README.md).
 
 </details>
 
@@ -166,7 +173,7 @@ It needs no password, and changes nothing outside your home folder. Settings you
 ./install.py --undo
 ```
 
-This puts back every file, link and look setting that was there before. Settings you changed since go to `~/.local/state/cu29/kept-…`. Small leftovers stay in `~/.cache/cu29` and Quickshell's own state folder.
+This puts back every file, link and look setting that was there before. In RSCode, RustyFiles, ZapZap and your default apps it takes back only what cu29 set, so close RustyFiles and WhatsApp first. Settings you changed since go to `~/.local/state/cu29/kept-…`. Small leftovers stay in `~/.cache/cu29` and Quickshell's own state folder.
 
 If the desktop does not start: <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F3</kbd>, log in, run the same command.
 

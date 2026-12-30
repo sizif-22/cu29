@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=RustyFiles
+GenericName=File Manager
+Exec=@LIB@/rustyfiles %U
+Icon=rustyfiles
+Terminal=false
+Categories=System;FileTools;FileManager;Utility;
+MimeType=inode/directory;
+NoDisplay=true

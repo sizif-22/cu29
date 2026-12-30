@@ -5,6 +5,8 @@
   ./install.py --dry-run        only say what would happen
   ./install.py --undo           put everything back as it was
 
+RSCode and RustyFiles get the copper theme too, when you have them. --no-apps leaves them as they are.
+
 Also, each only when you ask for it:
   --prayers     prayer times in the clock panel and the bar
   --city NAME   the city for the weather and prayers. Without it: the city of your time zone
@@ -12,6 +14,8 @@ Also, each only when you ask for it:
   --sound       the filters "Clear microphone" and "Fuller speakers" (laptops with their own speakers)
   --zsh         the terminal's shell settings and prompt, as ~/.zshrc
   --touchpad    a drag goes on when the finger reaches the edge of the touchpad
+  --default-apps  folders open in RustyFiles, code and text in RSCode
+  --whatsapp    WhatsApp (ZapZap from Flathub): the slim copper bar, and your chats in the dock's menu
   --warm        loads everyday apps into memory after login, for a slow disk
 
 What was there before is moved to ~/.local/state/cu29/backup, never deleted. Run it again to update:
@@ -124,6 +128,137 @@ class Book:
         self.save()
 
 
+    def settings(self, path, kind, changes, section=None):
+        """Changes single settings in a file that belongs to another app. The rest of the file stays as it is."""
+        try:
+            old = path.read_text()
+        except FileNotFoundError:
+            old = None
+        note = next((n for n in self.d.setdefault("settings", []) if n["path"] == str(path)), None)
+        if note is None:
+            note = {"path": str(path), "kind": kind, "before": old, "after": None, "keys": [], "exact": True}
+        elif old != note["after"]:
+            note["exact"] = False       # changed by you or the app in between: undo only takes out our own settings
+        now = old or ""
+        for key, value in changes.items():
+            had = read_setting(now, kind, section, key)
+            mine = next((k for k in note["keys"] if (k["section"], k["key"]) == (section, key)), None)
+            if mine and had != mine["new"]:
+                print(f"  kept     {short(path)}: {key}, you changed it")
+                continue
+            if had == value:
+                continue
+            if not mine:
+                note["keys"].append({"section": section, "key": key, "old": had, "new": value})
+            else:
+                mine["new"] = value
+            now = write_setting(now, kind, section, key, value)
+        if now == (old or ""):
+            return
+        print(f"  settings {short(path)}: " + ", ".join(changes))
+        if self.dry:
+            return
+        note["after"] = now
+        if note not in self.d["settings"]:
+            self.d["settings"].append(note)
+        self.parents(path)          # also saves the note
+        path.write_text(now)
+
+
+# ------------------------------------------------- settings of other apps
+# kind: json (RSCode), toml (RustyFiles, the part before its first table), ini (with sections), list (RSCode's list of extensions)
+class Unreadable(Exception):
+    pass
+
+
+def ini_span(lines, section):
+    """The lines that belong to a section, or None."""
+    if section is None:
+        return 0, next((i for i, l in enumerate(lines) if l.startswith("[")), len(lines))
+    start = next((i for i, l in enumerate(lines) if l.strip() == f"[{section}]"), None)
+    if start is None:
+        return None
+    return start + 1, next((i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines))
+
+
+def ini_line(lines, section, key):
+    span = ini_span(lines, section)
+    return next((i for i in range(*span) if lines[i].split("=")[0].strip() == key and "=" in lines[i]), None) if span else None
+
+
+def load_json(now, empty):
+    try:
+        d = json.loads(now) if now.strip() else empty
+    except ValueError:
+        raise Unreadable
+    if type(d) is not type(empty):
+        raise Unreadable
+    return d
+
+
+def read_setting(now, kind, section, key):
+    if kind == "json":
+        return load_json(now, {}).get(key)
+    if kind == "list":
+        return next((e for e in load_json(now, []) if e.get("identifier", {}).get("id") == key), None)
+    lines = now.split("\n")
+    i = ini_line(lines, section, key)
+    return None if i is None else lines[i].split("=", 1)[1].strip()
+
+
+def write_setting(now, kind, section, key, value):
+    """value None takes the setting out."""
+    if kind == "json":
+        d = load_json(now, {})
+        d.pop(key, None) if value is None else d.update({key: value})
+        tab = next((l[:len(l) - len(l.lstrip())] for l in now.split("\n") if l.startswith((" ", "\t"))), "    ")
+        return json.dumps(d, indent=tab, ensure_ascii=False) + "\n"
+    if kind == "list":
+        d = [e for e in load_json(now, []) if e.get("identifier", {}).get("id") != key]
+        return json.dumps(d + ([value] if value else []), ensure_ascii=False)
+    gap = " = " if kind == "toml" else "="
+    lines = now.split("\n")
+    i = ini_line(lines, section, key)
+    if i is not None:
+        lines[i:i + 1] = [] if value is None else [f"{key}{gap}{value}"]
+    elif value is not None:
+        span = ini_span(lines, section)
+        if span is None:
+            while lines and not lines[-1].strip():
+                lines.pop()
+            lines += ([""] if lines else []) + [f"[{section}]", f"{key}{gap}{value}", ""]
+        else:
+            at = span[1]
+            while at > span[0] and not lines[at - 1].strip():
+                at -= 1
+            lines.insert(at, f"{key}{gap}{value}")
+    return "\n".join(lines)
+
+
+def settings_back(note, dry):
+    """Puts back what cu29 changed in another app's settings, and leaves what changed since."""
+    path = Path(note["path"])
+    if not path.exists():
+        return
+    now = path.read_text()
+    print(f"  settings {short(path)}: back as they were")
+    if note["exact"] and now == note["after"]:                # untouched since: exactly the old file
+        new = note["before"]
+    else:
+        new = now
+        for k in reversed(note["keys"]):
+            try:
+                if read_setting(new, note["kind"], k["section"], k["key"]) == k["new"]:
+                    new = write_setting(new, note["kind"], k["section"], k["key"], k["old"])
+            except Unreadable:
+                print(f"  ! {short(path)} cannot be read. Take out yourself: {k['key']}")
+        if note["before"] is None and new.strip() in ("", "{}", "[]"):
+            new = None
+    if dry:
+        return
+    path.unlink() if new is None else path.write_text(new)
+
+
 # ------------------------------------------------------------------ install
 def copy(source):
     def make(to):
@@ -177,6 +312,71 @@ def devices(speakers, mic):
     return (speakers or own(sinks, "Speaker", "analog-stereo"), own(sinks, "Headphones"), mic or own(sources, "Mic1", "Mic", "analog-stereo"))
 
 
+def runs(name):
+    return tell("pgrep", "-x", "-u", str(os.getuid()), name) is not None
+
+
+def apps(o, b):
+    """The copper themes inside other apps, and what they open."""
+    yard = HOME / ".local/share/rustyard/apps"
+    has = {n: bool(shutil.which(n) or (yard / n / f"{n}.AppImage").exists() or folder.exists())
+           for n, folder in {"rscode": HOME / ".rscode", "rustyfiles": HOME / ".config/rustyfiles"}.items()}
+
+    def change(app, *a, **k):
+        try:
+            b.settings(*a, **k)
+        except Unreadable:
+            print(f"  ! {short(a[0])} has comments or a mistake, so it was left alone. See apps/README.md for {app}.")
+
+    if has["rscode"] and not o.no_apps:
+        theme = json.loads((HERE / "apps/rscode/copper-theme/package.json").read_text())
+        folder = HOME / f".rscode/extensions/local.copper-theme-{theme['version']}"
+        listed = folder.parent / "extensions.json"
+        b.put(folder, copy(HERE / "apps/rscode/copper-theme"))
+        if listed.exists():         # without this list RSCode looks at the folders itself
+            change("RSCode", listed, "list", {"local.copper-theme": {
+                "identifier": {"id": "local.copper-theme"}, "version": theme["version"],
+                "location": {"$mid": 1, "path": str(folder), "scheme": "file"}, "relativeLocation": folder.name,
+                "metadata": {"isApplicationScoped": False, "isMachineScoped": False, "isBuiltin": False, "pinned": False, "source": "vsix"}}})
+        change("RSCode", HOME / ".rscode/User/settings.json", "json", {"workbench.colorTheme": "Copper", "workbench.secondarySideBar.showLabels": False})
+    if has["rustyfiles"] and not o.no_apps:
+        b.put(HOME / ".config/rustyfiles/themes/Copper", copy(HERE / "apps/rustyfiles/Copper"))
+        if runs("rustyfiles"):
+            print("  ! RustyFiles is open and would undo its new settings. Close it and run this again.")
+        else:
+            b.settings(HOME / ".config/rustyfiles/settings.toml", "toml", {"theme": '"dark"', "theme_folder": '"Copper"', "backdrop": '"acrylic"', "accent_color": '"#CF5F12"'})
+
+    if o.default_apps:
+        kinds = {}
+        for app, id_ in {"rustyfiles": "com.rustyfiles.linux", "rscode": "com.rokartur.rscode"}.items():
+            if not has[app]:
+                print(f"  skipped  {app} as a default app: it is not installed")
+                continue
+            launcher = (HERE / f"apps/launchers/{id_}.desktop").read_text()
+            start = f"{HOME}/.local/lib/cu29/{app}"         # quotes only when needed: xdg-mime does not understand them
+            launcher = launcher.replace(f"@LIB@/{app}", f'"{start}"' if " " in start else start)
+            b.put(HOME / f".local/share/applications/{id_}.desktop", text(launcher))
+            opens = next(l for l in launcher.split("\n") if l.startswith("MimeType="))[9:]
+            kinds.update({m: id_ + ".desktop" for m in opens.split(";") if m})
+        if has["rustyfiles"]:       # "Show in folder" of other apps
+            service = (HERE / "apps/launchers/org.rustyfiles.FileManager1.service").read_text().replace("@LIB@", str(HOME / ".local/lib/cu29"))
+            b.put(HOME / ".local/share/dbus-1/services/org.rustyfiles.FileManager1.service", text(service))
+        if kinds:
+            b.settings(HOME / ".config/mimeapps.list", "ini", kinds, "Default Applications")
+
+    if o.whatsapp:
+        zap, home = "com.rtosta.zapzap", HOME / ".var/app/com.rtosta.zapzap"
+        if tell("flatpak", "info", zap) is None:
+            print(f"  skipped  WhatsApp: it needs ZapZap. flatpak install flathub {zap}")
+        elif zap in (tell("flatpak", "ps", "--columns=application") or "").split():
+            print(f"  ! WhatsApp is running, so it was left alone. Stop it (flatpak kill {zap}) and run this again.")
+        else:
+            b.put(home / "data/cu29/usercustomize.py", copy(HERE / "apps/whatsapp/usercustomize.py"))
+            b.settings(HOME / f".local/share/flatpak/overrides/{zap}", "ini", {"PYTHONPATH": "/var/data/cu29", "QT_WAYLAND_DISABLE_WINDOWDECORATION": "1"}, "Environment")
+            b.settings(home / "config/ZapZap/ZapZap.conf", "ini", {"csr": "true", "menubar": "false", "sidebar": "false"}, "system")
+            b.put(HOME / f".config/autostart/{zap}.desktop", copy(HERE / f"apps/whatsapp/{zap}.desktop"), yours=True)
+
+
 def install(o):
     if CONFIG.parent != Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config"):
         sys.exit("cu29 only works with the usual ~/.config folder. XDG_CONFIG_HOME points somewhere else.")
@@ -218,6 +418,7 @@ def install(o):
     if (HOME / ".local/lib/cu29/niri").exists():      # built with niri/patch/build.sh
         b.put(HOME / ".config/systemd/user/niri.service.d/cu29.conf", text("[Service]\nExecStart=\nExecStart=%h/.local/lib/cu29/start-niri\n"))
 
+    apps(o, b)
     if o.zsh:
         b.put(HOME / ".zshrc", copy(HERE / "zsh/zshrc"), yours=True)
     if o.touchpad:
@@ -279,11 +480,18 @@ def undo(o):
             os.rename(path, to)
 
     print("Taking cu29 out" + (" (dry run, nothing changes)" if o.dry_run else ""))
+    if runs("rustyfiles") and any("rustyfiles" in n["path"] for n in b.d.get("settings", [])):
+        sys.exit("RustyFiles is open and would write its old settings again. Close it first. Nothing was changed.")
     if not o.dry_run:
         for s in b.d["services"]:
             tell("systemctl", "--user", "disable", "--now", s)
         for key, old in b.d["look"].items():
             tell("gsettings", "set", LOOK, key, old)
+    for note in reversed(list(b.d.get("settings", []))):
+        settings_back(note, o.dry_run)
+        if not o.dry_run:
+            b.d["settings"].remove(note)
+            b.save()
     for item in reversed(list(b.d["items"])):
         path, backup = Path(item["path"]), Path(item["backup"]) if item["backup"] else None
         if backup and not there(backup):        # broke off before the old one was moved: it is still in its place
@@ -325,7 +533,7 @@ def undo(o):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, usage="./install.py [options]")
-    for name in ("undo", "dry-run", "prayers", "slack", "sound", "zsh", "touchpad", "warm"):
+    for name in ("undo", "dry-run", "prayers", "slack", "sound", "zsh", "touchpad", "warm", "whatsapp", "default-apps", "no-apps"):
         p.add_argument("--" + name, action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--city", metavar="NAME", help="the city for the weather and prayers")
     p.add_argument("--speakers", metavar="NAME", help="with --sound: the speakers, when they are not found by themselves")

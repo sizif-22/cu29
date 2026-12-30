@@ -1,0 +1,15 @@
+#!/bin/sh
+# install BINARY: puts the RSCode with the right bar in place of the official one. install --undo: puts that one back.
+# Only the copy of this exact version is changed. After an update RSCode is the official one again: build the patch anew.
+set -eu
+version=1.151.0.6
+packed=$HOME/.local/share/rustyard/apps/rscode/rscode.AppImage
+dir=$HOME/.cache/cu29/unpacked/rscode-$(stat -Lc %Y-%s "$packed")
+[ -x "$dir/rscode" ] || { echo "Start RSCode once first."; exit 1; }
+if [ "$1" = --undo ]; then [ -e "$dir/rscode.original" ] && mv "$dir/rscode.original" "$dir/rscode"; exit; fi
+first=$dir/rscode; [ ! -e "$dir/rscode.original" ] || first=$dir/rscode.original
+have=$("$first" --version | head -1)
+case $have in *"$version"*) ;; *) echo "This is for $version, RSCode is $have."; exit 1 ;; esac
+[ -e "$dir/rscode.original" ] || cp -p "$dir/rscode" "$dir/rscode.original"
+# A running RSCode keeps the old file until it is closed.
+cp "$1" "$dir/rscode.new"; chmod 755 "$dir/rscode.new"; mv "$dir/rscode.new" "$dir/rscode"
