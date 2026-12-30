@@ -5,7 +5,7 @@ import Quickshell
 // An app icon in one of the three copper tones.
 Rectangle {
     id: root
-    property string glyph           // a line icon of ours, when the app's own is not on this computer
+    property string glyph           // our icon for this app, when there is one
     property string icon            // the app's own icon, as it is installed here
     property string letter
     property int tone: 0
@@ -14,7 +14,7 @@ Rectangle {
     // These have a mask that Qt cannot draw: they would be plain squares.
     readonly property bool masked: ["org.gnome.Decibels", "org.gnome.Snapshot", "org.gnome.Loupe"].includes(icon) || !tinted && icon === "org.gnome.Connections"
     // The terminal keeps our logo, whatever program is behind it.
-    readonly property bool own: icon !== "" && glyph !== "term" && (glyph === "" || Prefs.icons !== "lines" && !masked)
+    readonly property bool own: icon !== "" && glyph !== "term" && (glyph === "" || ["copper", "color"].includes(Prefs.icons) && !masked)
     readonly property string simple: own && tinted && !icon.startsWith("/") ? Quickshell.iconPath(icon + "-symbolic", true) : ""
     readonly property string source: simple !== "" ? simple : !own ? "" : icon.startsWith("/") ? "file://" + icon : Quickshell.iconPath(icon, true)
     readonly property bool found: source !== "" && picture.status !== Image.Error

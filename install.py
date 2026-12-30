@@ -10,6 +10,8 @@ RSCode and RustyFiles get the copper theme too, when you have them. --no-apps le
 Also, each only when you ask for it:
   --prayers     prayer times in the clock panel and the bar
   --city NAME   the city for the weather and prayers. Without it: the city of your time zone
+  --icons WHICH cu29: the icons drawn for this theme, unless you choose. copper: your apps' own icons in copper
+                tones. color: your apps' own icons as they are
   --slack       active or away from Slack's menu in the dock
   --sound       the filters "Clear microphone" and "Fuller speakers" (laptops with their own speakers)
   --zsh         the terminal's shell settings and prompt, as ~/.zshrc
@@ -290,7 +292,7 @@ def choices(changes, dry):
     try:
         now = json.loads(file.read_text())
     except FileNotFoundError:
-        now = {"city": "", "prayers": False, "slack": False, "icons": "copper"}
+        now = {"city": "", "prayers": False, "slack": False, "icons": "cu29"}
     except ValueError:
         sys.exit(f"{file} has a mistake. Correct it, or move it away, and run this again.")
     now.update(changes)
@@ -426,6 +428,8 @@ def install(o):
     changes = {k: True for k in ("prayers", "slack") if getattr(o, k)}
     if o.city is not None:
         changes["city"] = o.city.strip()
+    if o.icons:
+        changes["icons"] = o.icons
     services = []
     if o.sound:
         filled = (HERE / "sound/cu29-sound.conf.in").read_text().replace("@SPEAKER@", speakers).replace("@MIC@", mic)
@@ -536,6 +540,7 @@ if __name__ == "__main__":
     for name in ("undo", "dry-run", "prayers", "slack", "sound", "zsh", "touchpad", "warm", "whatsapp", "default-apps", "no-apps"):
         p.add_argument("--" + name, action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--city", metavar="NAME", help="the city for the weather and prayers")
+    p.add_argument("--icons", choices=("cu29", "copper", "color"), help="the apps' icons: drawn for cu29, or your apps' own")
     p.add_argument("--speakers", metavar="NAME", help="with --sound: the speakers, when they are not found by themselves")
     p.add_argument("--mic", metavar="NAME", help="with --sound: the microphone, likewise")
     p.add_argument("--force", action="store_true", help="go on without niri or Quickshell")

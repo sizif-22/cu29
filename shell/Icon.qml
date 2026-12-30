@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// A line icon from Icons.qml, or a filled mark from Logos.qml.
+// A line icon from Icons.qml, or a filled logo from Logos.qml.
 Shape {
     id: root
     property string name

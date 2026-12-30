@@ -12,14 +12,14 @@ Singleton {
 
     // What the dock starts with, as far as it is installed. id: the .desktop name.
     readonly property var first: [
-        { name: "Browser", icon: "globe", id: "app.zen_browser.zen" },
-        { name: "Firefox", icon: "globe", id: "org.mozilla.firefox" },
-        { name: "RustyFiles", icon: "files", id: "com.rustyfiles.linux" },
+        { name: "Browser", icon: "zen", id: "app.zen_browser.zen" },
+        { name: "Firefox", icon: "firefox", id: "org.mozilla.firefox" },
+        { name: "RustyFiles", icon: "rustyfiles", id: "com.rustyfiles.linux" },
         { name: "Files", icon: "files", id: "org.gnome.Nautilus" },
         { name: "Terminal", icon: "term", id: "foot" },
-        { name: "RSCode", icon: "code", id: "com.rokartur.rscode" },
-        { name: "Sheets", icon: "sheet", id: "libreoffice-calc" },
-        { name: "Writer", icon: "doc", id: "libreoffice-writer" },
+        { name: "RSCode", icon: "rscode", id: "com.rokartur.rscode" },
+        { name: "Sheets", icon: "loCalc", id: "libreoffice-calc" },
+        { name: "Writer", icon: "loWriter", id: "libreoffice-writer" },
         { name: "Calendar", icon: "cal", id: "org.gnome.Calendar" },
         { name: "Music", icon: "music", id: "org.gnome.Decibels" },
         { name: "Settings", icon: "gear", id: "org.gnome.Settings", command: ["env", "XDG_CURRENT_DESKTOP=GNOME", "gnome-control-center"] },
@@ -73,14 +73,14 @@ Singleton {
     }
 
     readonly property var glyphs: {
-        const g = { "rustyard-rustyfiles": "files", "rustyard-rscode": "code", "rustyard-zed": "code", "com.anthropic.Claude": "star",
-            "rustyard-gridcraft": "sheet", "rustyard-pdfcraft": "doc", "rustyard-photocraft": "pic", "org.gnome.Loupe": "pic",
+        const g = { "rustyard-rustyfiles": "rustyfiles", "rustyard-rscode": "rscode", "rustyard-zed": "zed", "dev.zed.Zed": "zed", "com.anthropic.Claude": "claude", "zen": "zen", "zen-browser": "zen", "firefox": "firefox",
+            "rustyard-gridcraft": "gridcraft", "rustyard-pdfcraft": "pdfcraft", "rustyard-photocraft": "photocraft", "org.gnome.Loupe": "pic",
             "org.gnome.Snapshot": "camera", "org.gnome.Showtime": "video", "rygel-preferences": "wifi",
             "org.gnome.Boxes": "boxes", "org.gnome.Calculator": "calc", "org.gnome.Characters": "letters", "org.gnome.clocks": "clock", "org.gnome.ColorProfileViewer": "palette",
             "org.gnome.Connections": "link", "org.gnome.Contacts": "contact", "org.gnome.baobab": "pie", "org.gnome.DiskUtility": "disk", "org.gnome.SimpleScan": "scan",
             "org.gnome.Papers": "book", "org.fedoraproject.MediaWriter": "usb", "org.gnome.font-viewer": "fonts",
-            "org.gnome.Yelp": "help", "libreoffice-impress": "slides", "libreoffice-startcenter": "doc", "org.gnome.Logs": "list", "org.gnome.Maps": "pin", "org.freedesktop.MalcontentControl": "shield",
-            "org.gnome.Software": "bag", "org.gnome.SystemMonitor": "pulse", "org.gnome.Ptyxis": "term", "org.gnome.TextEditor": "pen", "org.gnome.Weather": "cloudSun", "slack": "chat", "com.slack.Slack": "chat", "com.rtosta.zapzap": "chat", "com.discordapp.Discord": "chat" };
+            "org.gnome.Yelp": "help", "libreoffice-impress": "loImpress", "libreoffice-startcenter": "loStart", "org.libreoffice.LibreOffice": "loStart", "org.libreoffice.LibreOffice.calc": "loCalc", "org.libreoffice.LibreOffice.writer": "loWriter", "org.libreoffice.LibreOffice.impress": "loImpress", "org.gnome.Logs": "list", "org.gnome.Maps": "pin", "org.freedesktop.MalcontentControl": "shield",
+            "org.gnome.Software": "bag", "org.gnome.SystemMonitor": "pulse", "org.gnome.Ptyxis": "term", "org.gnome.TextEditor": "pen", "org.gnome.Weather": "cloudSun", "slack": "slack", "com.slack.Slack": "slack", "com.rtosta.zapzap": "whatsapp", "com.discordapp.Discord": "discord", "discord": "discord" };
         for (const a of first) g[a.id] = a.icon;
         return g;
     }

@@ -19,7 +19,7 @@ Singleton {
 
     readonly property var every: [
         { kind: "zen", icon: "globe", name: "Zen" }, { kind: "meeting", icon: "video", name: "Meeting" }, { kind: "rscode", icon: "code", name: "RSCode" },
-        { kind: "slack", icon: "chat", name: "Slack" }, { kind: "app", icon: "grid", name: "App" }, { kind: "files", icon: "files", name: "Folder" }, { kind: "terminal", icon: "term", name: "Terminal" }]
+        { kind: "slack", icon: "slack", name: "Slack" }, { kind: "app", icon: "grid", name: "App" }, { kind: "files", icon: "files", name: "Folder" }, { kind: "terminal", icon: "term", name: "Terminal" }]
     readonly property var kinds: every.filter(k => k.kind !== "slack" || Prefs.slack)      // what can be added
     readonly property var icons: ["bolt", "bag", "code", "globe", "desk", "chat", "book", "pen", "star", "music", "cup", "leaf", "moon", "sun", "heart", "ball"]
     function kindOf(step) { return every.find(k => k.kind === step.kind) ?? every[4]; }

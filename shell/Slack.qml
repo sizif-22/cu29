@@ -25,8 +25,8 @@ Singleton {
             root.linked = d.linked;
             if (d.away !== undefined) root.away = d.manual;
             const set = root.doing === "away" || root.doing === "active";
-            if (d.failed) { if (root.doing !== "state") Island.push({ title: "Slack did not change", body: d.failed === "offline" ? "No connection to Slack" : d.failed, glyph: "chat", seconds: 5 }); }
-            else if (set) Island.push({ title: root.away ? "You are away" : "You are active", body: "Slack", glyph: "chat", seconds: 3 });
+            if (d.failed) { if (root.doing !== "state") Island.push({ title: "Slack did not change", body: d.failed === "offline" ? "No connection to Slack" : d.failed, glyph: "slack", seconds: 5 }); }
+            else if (set) Island.push({ title: root.away ? "You are away" : "You are active", body: "Slack", glyph: "slack", seconds: 3 });
         } }
         onExited: if (next) { const n = next; next = null; root.run(n); }
     }

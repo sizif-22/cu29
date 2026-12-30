@@ -25,7 +25,7 @@
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/clock.webp" alt="The clock panel with prayer times, and a countdown to the next prayer beside the bar"><br><b>Clock.</b> Weather, prayer times, calendar, today's meetings with a Join button, and unread mail.</td>
-    <td width="50%"><img src="docs/screenshots/apps.webp" alt="All apps"><br><b>All apps.</b> Type to search. Every app keeps its own icon, on a copper tile.</td>
+    <td width="50%"><img src="docs/screenshots/apps.webp" alt="All apps"><br><b>All apps.</b> Type to search. The icons are drawn for cu29, or you keep your apps' own.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/player.webp" alt="The player"><br><b>Player.</b> Whatever plays, with its cover. Hover a button to see which song it goes to.</td>
@@ -110,6 +110,7 @@ It needs no password, and changes nothing outside your home folder. Settings you
 |---|---|
 | `--city NAME` | another city than your time zone's |
 | `--prayers` | prayer times in the clock panel, and a reminder beside the bar |
+| `--icons copper` or `--icons color` | your apps' own icons, in copper tones or as they are. Without it you get the icons drawn for cu29 |
 | `--slack` | active or away from Slack's menu in the dock ([how](menu/README.md)) |
 | `--sound` | the two sound filters. Tuned by ear on one laptop: yours may want other numbers |
 | `--zsh` | the prompt, as `~/.zshrc`. foot starts zsh, so install it or change `shell` in `foot.ini` |
@@ -176,7 +177,7 @@ It needs no password, and changes nothing outside your home folder. Settings you
 |---|---|
 | Keyboard layout and keys | `~/.config/niri/config.kdl` |
 | Your laptop's special keys | an example is in `~/.config/niri/laptop-keys.kdl`. It is off until you take the `//` away before its `include` in `config.kdl` |
-| App icons | `"icons"` in `~/.config/cu29/settings.json`. `"copper"`: your own apps' icons in copper tones. `"color"`: as they are. `"lines"`: line icons drawn for cu29. The terminal always has ours |
+| App icons | `"icons"` in `~/.config/cu29/settings.json`. `"cu29"`: drawn for this theme, the default. `"copper"`: your apps' own icons in copper tones. `"color"`: your apps' own, as they are. An app cu29 has no icon for shows its own, in copper. The terminal always has ours |
 | City | `"city": "Lisbon"` in the same file. Empty: the city of your time zone |
 | Prayer times, Slack | `"prayers"` and `"slack"` in the same file |
 | Terminal | `~/.config/foot` |
