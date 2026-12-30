@@ -1,0 +1,21 @@
+#!/bin/sh
+# Locks the screen and returns once it is locked. Draws shell/lock.qml.
+# If that program fails in any way, swaylock takes over, so the screen never opens by itself.
+run=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+export CU29_LOCK_READY="$run/cu29-lock.ready"
+if [ "$1" = --stay ]; then
+  exec 9>"$run/cu29-lock.lock"
+  flock -n 9 || exit 0                      # already locked
+  rm -f "$CU29_LOCK_READY"
+  qs -p "${CU29_LOCK_QML:-$HOME/.local/share/cu29/shell/lock.qml}" >"$run/cu29-lock.log" 2>&1
+  code=$?
+  [ $code = 42 ] && exit 0
+  echo "ended with $code, using swaylock" >>"$run/cu29-lock.log"
+  swaylock -f -i "$HOME/.local/share/cu29/shell/wallpaper/astronaut.png"; touch "$CU29_LOCK_READY"
+  exit 0
+fi
+flock -n "$run/cu29-lock.lock" true 2>/dev/null || exit 0
+niri msg action switch-layout 0 >/dev/null 2>&1   # the password is typed in English
+rm -f "$CU29_LOCK_READY"
+setsid "$0" --stay </dev/null >/dev/null 2>&1 &
+i=0; while [ ! -e "$CU29_LOCK_READY" ] && [ $i -lt 40 ]; do sleep 0.1; i=$((i + 1)); done

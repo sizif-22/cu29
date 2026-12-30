@@ -1,0 +1,13 @@
+[Unit]
+Description=Clear microphone and Fuller speakers
+After=pipewire.service wireplumber.service
+BindsTo=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/pipewire -c %h/.config/cu29/sound.conf
+Restart=on-failure
+RestartSec=3
+Slice=session.slice
+
+[Install]
+WantedBy=pipewire.service

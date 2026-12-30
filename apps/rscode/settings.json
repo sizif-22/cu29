@@ -1,0 +1,8 @@
+{
+  "workbench.colorTheme": "Copper",
+  "window.titleBarStyle": "native",
+  "window.customTitleBarVisibility": "never",
+  "window.menuBarVisibility": "toggle",
+  "editor.fontFamily": "'Red Hat Mono', 'JetBrains Mono', monospace",
+  "workbench.secondarySideBar.showLabels": false
+}

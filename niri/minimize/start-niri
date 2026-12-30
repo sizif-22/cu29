@@ -1,0 +1,11 @@
+#!/bin/sh
+# Starts the niri that has a working minimize button. Uses Fedora's own niri when ours is
+# missing, older than an update, or did not survive its first seconds last time.
+ours=$HOME/.local/lib/cu29/niri
+mark=$HOME/.local/state/cu29-niri-starting    # removed by niri/config.kdl after 8 seconds
+v() { "$1" --version 2>/dev/null | awk '{print $2}'; }
+if [ ! -e "$mark" ] && [ -x "$ours" ] && [ -n "$(v "$ours")" ] && [ "$(v "$ours")" = "$(v "${STOCK:-/usr/bin/niri}")" ]; then
+  mkdir -p "${mark%/*}"; : > "$mark"
+  exec "$ours" ${ARGS:---session}
+fi
+exec "${STOCK:-/usr/bin/niri}" ${ARGS:---session}

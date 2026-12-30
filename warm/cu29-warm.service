@@ -1,0 +1,13 @@
+[Unit]
+Description=Load everyday apps into memory after login
+After=graphical-session.target
+
+[Service]
+ExecStartPre=/usr/bin/sleep 8
+ExecStart=/usr/bin/python3 %h/.local/share/cu29/warm/warm.py run
+IOSchedulingClass=idle
+Nice=19
+Restart=no
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,16 @@
+// The tabs in the top bar and their keys. Written by the tabs panel (shell/Tabs.qml): change them there.
+// tabs [{"id":"main","label":"Main"},{"id":"code","label":"Code"},{"id":"files","label":"Files"}]
+workspace "main"
+workspace "code"
+workspace "files"
+// Minimized windows wait here, out of sight. Click their app in the dock to bring them back.
+workspace "minimized"
+
+binds {
+    Mod+1 hotkey-overlay-title="Tab 1" { focus-workspace "main"; }
+    Mod+Shift+1 { move-column-to-workspace "main"; }
+    Mod+2 hotkey-overlay-title="Tab 2" { focus-workspace "code"; }
+    Mod+Shift+2 { move-column-to-workspace "code"; }
+    Mod+3 hotkey-overlay-title="Tab 3" { focus-workspace "files"; }
+    Mod+Shift+3 { move-column-to-workspace "files"; }
+}

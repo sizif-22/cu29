@@ -1,0 +1,24 @@
+{
+  "name": "copper-theme",
+  "displayName": "Copper",
+  "description": "Dark warm glass, made for the astronaut desktop. Recolored from RSCode's own Liquid Glass theme (Apache-2.0).",
+  "version": "1.0.1",
+  "publisher": "local",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.148.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "Copper",
+        "label": "Copper",
+        "uiTheme": "vs-dark",
+        "path": "./themes/copper.json"
+      }
+    ]
+  }
+}

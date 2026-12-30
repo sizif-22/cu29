@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=WhatsApp (ZapZap)
+Comment=Starts hidden, so WhatsApp stays connected
+Exec=flatpak run --command=zapzap com.rtosta.zapzap --hideStart
+Icon=com.rtosta.zapzap
+X-Flatpak=com.rtosta.zapzap

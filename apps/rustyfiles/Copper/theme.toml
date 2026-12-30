@@ -1,0 +1,33 @@
+# Copper, for the astronaut desktop. Lives in ~/.config/rustyfiles/themes/Copper
+font = "Red Hat Text"
+
+[dark]
+window_bg = "#1B1613C2"
+titlebar_bg = "#1B161300"
+sidebar_bg = "#1B161300"
+content_bg = "#120E0C59"
+address_bar_bg = "#FFFFFF0D"
+card_bg = "#241D19"
+bar_bg = "#1B161300"
+tile_bg = "#FFFFFF0A"
+tile_hover = "#F7DCC014"
+border = "#F7DCC00F"
+divider = "#F7DCC00F"
+text = "#ECE5DF"
+text_secondary = "#CBBFB6"
+text_tertiary = "#ACA199"
+accent = "#DC7C3F"
+accent_text = "#140D08"
+hover = "#F7DCC012"
+menu_hover_bg = "#F7DCC01F"
+pressed = "#F7DCC01F"
+selection = "#DC7C3F33"
+selection_border = "#DC7C3F66"
+tab_active = "#F7DCC024"
+danger = "#EB8A72"
+
+[appearance]
+backdrop = "acrylic"
+menu_material = "automatic"
+accent_active_tab = false
+accent_address_bar = false

@@ -1,0 +1,31 @@
+/* Copper for GTK 4 and libadwaita apps. */
+:root {
+  --accent-bg-color: #a85a2a; --accent-fg-color: #fdf3ea; --accent-color: #f0a56b;
+  --window-bg-color: #1b1613; --window-fg-color: #ece5df;
+  --view-bg-color: #15110f; --view-fg-color: #ece5df;
+  --headerbar-bg-color: #1b1613; --headerbar-fg-color: #ece5df; --headerbar-backdrop-color: #1b1613; --headerbar-shade-color: transparent;
+  --sidebar-bg-color: #1b1613; --sidebar-fg-color: #ece5df; --sidebar-backdrop-color: #1b1613; --sidebar-shade-color: transparent;
+  --secondary-sidebar-bg-color: #181311; --secondary-sidebar-backdrop-color: #181311;
+  --card-bg-color: #261e1a; --card-fg-color: #ece5df;
+  --dialog-bg-color: #241d19; --dialog-fg-color: #ece5df;
+  --popover-bg-color: #2a221d; --popover-fg-color: #ece5df;
+  --overview-bg-color: #15110f;
+}
+
+/* Window buttons: a bar, a square and a dot. The icon shows under the pointer. */
+windowcontrols > button { min-width: 28px; min-height: 28px; margin: 0; padding: 0; background: none; box-shadow: none; }
+windowcontrols > button > image { background: #c9b3a2; color: transparent; padding: 0; -gtk-icon-size: 4px; min-width: 14px; min-height: 14px; border-radius: 7px; box-shadow: none; }
+windowcontrols > button.minimize > image { min-width: 16px; min-height: 5px; border-radius: 3px; }
+windowcontrols > button.maximize > image { min-width: 9px; min-height: 9px; border-radius: 5px; background: none; border: 2.5px solid #c9b3a2; }
+windowcontrols > button:hover > image, windowcontrols > button:active > image { min-width: 22px; min-height: 22px; border-radius: 11px; border: none; background: #f7dcc0; color: #1b1613; -gtk-icon-size: 14px; }
+windowcontrols > button.close:hover > image, windowcontrols > button.close:active > image { background: #8fc6ea; }
+windowcontrols > button:backdrop:not(:hover) > image { background-color: #75675d; }
+windowcontrols > button.maximize:backdrop:not(:hover) > image { background: none; border-color: #75675d; }
+
+/* Files and the "choose a file" window: blurred glass like RustyFiles. The blur is in niri/config.kdl. */
+.nautilus-window, .nautilus-file-chooser {
+  --window-bg-color: rgba(27, 22, 19, 0.76); --view-bg-color: transparent;
+  --headerbar-bg-color: transparent; --headerbar-backdrop-color: transparent;
+  --sidebar-bg-color: rgba(11, 9, 8, 0.22); --sidebar-backdrop-color: rgba(11, 9, 8, 0.22);
+  --secondary-sidebar-bg-color: transparent; --secondary-sidebar-backdrop-color: transparent;
+}

@@ -1,0 +1,11 @@
+/* Copper for the few GTK 3 apps, such as LibreOffice and file dialogs. */
+@define-color theme_bg_color #1b1613;
+@define-color theme_fg_color #ece5df;
+@define-color theme_base_color #15110f;
+@define-color theme_text_color #ece5df;
+@define-color theme_selected_bg_color #a85a2a;
+@define-color theme_selected_fg_color #fdf3ea;
+headerbar, .titlebar { background: #1b1613; color: #ece5df; border-color: #1b1613; box-shadow: none; }
+headerbar button.titlebutton, .titlebar button.titlebutton { color: #c9b3a2; background: none; border: none; box-shadow: none; border-radius: 14px; }
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { color: #1b1613; background: #f7dcc0; }
+headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hover { background: #8fc6ea; }

@@ -1,0 +1,26 @@
+# ~/.zshrc is a link to this file.
+export SHELL=/usr/bin/zsh
+typeset -U path; path=(~/.local/bin ~/bin $path)
+
+HISTFILE=~/.zsh_history; HISTSIZE=50000; SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS AUTO_CD INTERACTIVE_COMMENTS NO_BEEP
+
+# Tab completes, also in other case; a second Tab walks through a menu.
+autoload -Uz compinit; mkdir -p ~/.cache/zsh; compinit -d ~/.cache/zsh/zcompdump
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+
+# Up and Down search for what is already typed. Ctrl and the arrows go by word.
+bindkey -e
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search; zle -N down-line-or-beginning-search
+for k in '^[[A' '^[OA'; bindkey $k up-line-or-beginning-search
+for k in '^[[B' '^[OB'; bindkey $k down-line-or-beginning-search; unset k
+bindkey '^[[1;5D' backward-word; bindkey '^[[1;5C' forward-word
+bindkey '^[[H' beginning-of-line; bindkey '^[[F' end-of-line; bindkey '^[[3~' delete-char; bindkey '^H' backward-kill-word
+
+# The prompt: folder, branch and its details.
+. ~/.local/share/cu29/zsh/theme.zsh
+
+# Your own additions.
+[[ -f ~/.zshrc.local ]] && . ~/.zshrc.local

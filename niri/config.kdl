@@ -1,0 +1,248 @@
+// cu29: the settings of niri
+// Check after editing:  niri validate
+
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// ---------------------------------------------------------------- input
+// Natural scroll, tap to click.
+
+input {
+    keyboard {
+        xkb {
+            // More than one, such as "us,ara": then Alt+Shift switches.
+            layout "us"
+            options "grp:alt_shift_toggle"
+        }
+    }
+    touchpad {
+        natural-scroll
+        tap
+        accel-speed 0.2
+    }
+    mouse {
+        accel-speed 1.0
+    }
+}
+
+// Drawn by cursors/make_cursors.py, which has three more looks: Cream, Ember and Glass. See cursors/README.md.
+cursor {
+    xcursor-theme "Copper-Orbit"
+    xcursor-size 24
+}
+
+gestures {
+    // The top edge belongs to the nav bar .
+    hot-corners {
+        off
+    }
+}
+
+// ---------------------------------------------------------------- layout
+// A new window is wide, with the wallpaper on both sides; the next ones are reached by scrolling.
+// Super+R steps through the widths, half for two side by side.
+
+layout {
+    background-color "#0b0908"
+    gaps 16
+    struts {
+        left 4
+        right 4
+    }
+    center-focused-column "never"
+    always-center-single-column
+    default-column-width { proportion 0.85; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 0.85
+        proportion 1.0
+    }
+    // No colored borders. Windows stand out by their glass and rounded corners.
+    focus-ring {
+        off
+    }
+    border {
+        off
+    }
+    shadow {
+        off
+    }
+}
+
+// Maximizing and making room move on one soft spring. Minimizing is in niri/minimize.
+animations {
+    window-resize {
+        spring damping-ratio=0.88 stiffness=330 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=0.88 stiffness=330 epsilon=0.0001
+    }
+    horizontal-view-movement {
+        spring damping-ratio=0.88 stiffness=330 epsilon=0.0001
+    }
+    window-open {
+        duration-ms 240
+        curve "ease-out-expo"
+    }
+    window-close {
+        duration-ms 180
+        curve "ease-out-quad"
+    }
+}
+
+overview {
+    zoom 0.22
+    backdrop-color "#0b0908"
+}
+
+// The tabs in the top bar, their keys, and the place where minimized windows wait.
+include "tabs.kdl"
+
+window-rule {
+    geometry-corner-radius 20
+    clip-to-geometry true
+}
+
+// The video that Zen pops out floats in the corner, above the other windows. Drag it anywhere, resize it at its edges.
+window-rule {
+    match app-id=r#"zen|firefox"# title="^Picture-in-Picture$"
+    open-floating true
+    default-column-width { fixed 640; }
+    default-window-height { fixed 360; }
+    default-floating-position x=16 y=16 relative-to="bottom-right"
+}
+
+// Zen's other popups, such as a Google sign-in, float too. shell/Popups.qml writes this file while Zen is open.
+include optional=true "popups.kdl"
+
+// Blurred glass behind the windows that are see-through.
+window-rule {
+    match app-id=r#"^(foot|com\.rustyfiles\.linux|com\.rokartur\.rscode|org\.gnome\.Nautilus|xdg-desktop-portal-gnome)$"#
+    draw-border-with-background false
+    background-effect {
+        blur true
+    }
+}
+layer-rule {
+    match namespace="^cu29-(bar|media)$"
+    geometry-corner-radius 12
+    background-effect {
+        blur true
+    }
+}
+layer-rule {
+    match namespace="^cu29-(dock|apps|menu)$"
+    geometry-corner-radius 24
+    background-effect {
+        blur true
+    }
+}
+
+// ---------------------------------------------------------------- startup
+
+// Saved passwords. GNOME starts this itself; niri has to be told.
+spawn-at-startup "systemctl" "--user" "start" "oo7-daemon.service"
+
+// Wallpaper and nav bar.
+spawn-at-startup "qs"
+
+// Tells niri/minimize/start-niri that this start went well.
+spawn-sh-at-startup "sleep 8; rm -f ~/.local/state/cu29-niri-starting"
+
+// Password prompts for admin actions.
+spawn-at-startup "/usr/libexec/lxqt-policykit-agent"
+
+// Lock before the laptop sleeps. 
+spawn-at-startup "swayidle" "-w" "before-sleep" "~/.local/lib/cu29/lock" "lock" "~/.local/lib/cu29/lock"
+
+// ---------------------------------------------------------------- keys
+
+binds {
+    // Apps. 
+    Mod+Space hotkey-overlay-title="Search apps" { spawn "qs" "ipc" "call" "apps" "toggle"; }
+    Mod+A hotkey-overlay-title="All apps" { spawn "qs" "ipc" "call" "apps" "toggle"; }
+    Mod+Return hotkey-overlay-title="Terminal" { spawn "foot"; }
+    Mod+E hotkey-overlay-title="Files" { spawn-sh "exec xdg-open ~"; }
+    Mod+N hotkey-overlay-title="Wi-Fi" { spawn "foot" "nmtui"; }
+
+    // Windows
+    Mod+O repeat=false hotkey-overlay-title="See all tabs" { toggle-overview; }
+
+    // The laptop's own keys: F7 to F12 and the star on Insert. They send either the first or the second name.
+    Mod+P repeat=false hotkey-overlay-title="Screens" { spawn "qs" "ipc" "call" "screens" "press"; }
+    XF86Display repeat=false { spawn "qs" "ipc" "call" "screens" "press"; }
+    XF86RFKill repeat=false { spawn "qs" "ipc" "call" "air" "pressed"; }
+    XF86WLAN repeat=false { spawn "qs" "ipc" "call" "air" "pressed"; }
+    Mod+I repeat=false { spawn "qs" "ipc" "call" "menu" "toggle"; }
+    XF86Tools repeat=false { spawn "qs" "ipc" "call" "menu" "toggle"; }
+    XF86ScreenSaver repeat=false { spawn-sh "exec ~/.local/lib/cu29/lock"; }
+    Mod+Tab repeat=false { toggle-overview; }
+    // Some laptops send this for their "all windows" key.
+    Ctrl+Alt+Tab repeat=false { toggle-overview; }
+    XF86TaskPane repeat=false { toggle-overview; }
+    Mod+C repeat=false hotkey-overlay-title="Calculator" { spawn "qs" "ipc" "call" "calc" "toggle"; }
+    XF86Calculator repeat=false { spawn "qs" "ipc" "call" "calc" "toggle"; }
+    Mod+Insert repeat=false hotkey-overlay-title="Default setup" { spawn "qs" "ipc" "call" "setups" "star"; }
+    XF86Favorites repeat=false { spawn "qs" "ipc" "call" "setups" "star"; }
+    XF86Launch1 repeat=false { spawn "qs" "ipc" "call" "setups" "star"; }
+    Mod+Q repeat=false { close-window; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    // The app in front: past its neighbour, or to the tab above or below.
+    Mod+Ctrl+Left hotkey-overlay-title="Move the app" { move-column-left-or-to-monitor-left; }
+    Mod+Ctrl+Right { move-column-right-or-to-monitor-right; }
+    Mod+Ctrl+Up { move-window-up-or-to-workspace-up; }
+    Mod+Ctrl+Down { spawn "qs" "ipc" "call" "tabs" "carryDown"; }
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Shift+Up { move-window-up; }
+    Mod+Shift+Down { move-window-down; }
+    Mod+R { switch-preset-column-width; }
+    Mod+F { fullscreen-window; }
+    Mod+M hotkey-overlay-title="Maximize over the whole screen" { maximize-window-to-edges; }
+    Mod+H hotkey-overlay-title="Minimize" { move-window-to-workspace "minimized" focus=false; }
+    Mod+V { toggle-window-floating; }
+
+    // Workspaces
+    // Mod+1, Mod+2 and so on are in tabs.kdl.
+    Mod+Up { focus-window-or-workspace-up; }
+    Mod+Down { focus-window-or-workspace-down; }
+
+    // Session
+    Mod+L hotkey-overlay-title="Lock" { spawn-sh "exec ~/.local/lib/cu29/lock"; }
+    Mod+S hotkey-overlay-title="Setups" { spawn "qs" "ipc" "call" "setups" "toggle"; }
+    Mod+U hotkey-overlay-title="Menu: Wi-Fi, sound, power" { spawn "qs" "ipc" "call" "menu" "toggle"; }
+    Mod+Period hotkey-overlay-title="Emoji" { spawn "qs" "ipc" "call" "emoji" "toggle"; }
+    Mod+Slash { show-hotkey-overlay; }
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+    Mod+Shift+B hotkey-overlay-title="Restart the nav bar" { spawn-sh "qs kill; sleep 0.3; exec qs"; }
+    Mod+Shift+E { quit; }
+
+    // Screenshots
+    // Saved in Pictures/Screenshots, and copied. The first two need no second key.
+    Print hotkey-overlay-title="Screenshot: whole screen" { screenshot-screen; }
+    Alt+Print hotkey-overlay-title="Screenshot: this window" { screenshot-window; }
+    // Drag a box, then press Enter.
+    Mod+Shift+S hotkey-overlay-title="Screenshot: part of the screen" { screenshot; }
+    Shift+Print { screenshot; }
+    XF86SelectiveScreenshot { screenshot; }
+
+    // Laptop keys. The second half shows the change in the island.
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+; qs ipc call level changed sound"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; qs ipc call level changed sound"; }
+    XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; qs ipc call level changed sound"; }
+    XF86AudioMicMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; qs ipc call level changed mic"; }
+    XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioStop allow-when-locked=true { spawn "playerctl" "stop"; }
+    XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "brightnessctl -q set 5%+; qs ipc call level changed light"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "brightnessctl -q set 5%-; qs ipc call level changed light"; }
+}

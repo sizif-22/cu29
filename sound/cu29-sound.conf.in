@@ -1,0 +1,61 @@
+# install.py --sound fills in @MIC@ and @SPEAKER@ and writes the result to ~/.config/cu29/sound.conf.
+# Two extra devices beside the laptop's own ones, chosen in the sound panel. Nothing is installed: both filters come with PipeWire.
+# Clear microphone: takes away noise, rumble and the sound of the speakers, and evens out how loud you are.
+# Both belong to one device of the laptop, and wait when it goes: with headphones in, the laptop has no speaker.
+# Fuller speakers: takes away what small speakers only rattle on, and lifts warmth and speech a little.
+context.properties = { log.level = 2 }
+context.spa-libs = { audio.convert.* = audioconvert/libspa-audioconvert, support.* = support/libspa-support }
+context.modules = [
+    { name = libpipewire-module-rt, args = { nice.level = -11 }, flags = [ ifexists nofail ] }
+    { name = libpipewire-module-protocol-native }
+    { name = libpipewire-module-client-node }
+    { name = libpipewire-module-adapter }
+    { name = libpipewire-module-echo-cancel
+        args = {
+            library.name = aec/libspa-aec-webrtc
+            # Listens along with whatever speaker is in use, so the sound does not have to pass through here.
+            monitor.mode = true
+            audio.rate = 48000
+            audio.channels = 2
+            audio.position = [ FL FR ]
+            aec.args = {
+                webrtc.high_pass_filter = true
+                webrtc.noise_suppression = true
+                webrtc.gain_control = true
+                webrtc.extended_filter = true
+                webrtc.delay_agnostic = true
+            }
+            capture.props = { node.name = "cu29.mic.in", node.passive = true, target.object = "@MIC@", node.dont-fallback = true, node.linger = true, stream.dont-remix = true }
+            sink.props = { node.name = "cu29.mic.heard", node.passive = true }
+            source.props = { node.name = "cu29.mic", node.description = "Clear microphone", media.class = "Audio/Source", priority.session = 100, priority.driver = 100 }
+        }
+    }
+    { name = libpipewire-module-filter-chain
+        args = {
+            node.description = "Fuller speakers"
+            media.name = "Fuller speakers"
+            filter.graph = {
+                nodes = [
+                    { type = builtin, name = low,  label = bq_highpass,  control = { Freq = 95.0,   Q = 0.8 } }
+                    { type = builtin, name = warm, label = bq_peaking,   control = { Freq = 210.0,  Q = 0.8, Gain = 3.0 } }
+                    { type = builtin, name = box,  label = bq_peaking,   control = { Freq = 750.0,  Q = 1.0, Gain = -2.5 } }
+                    { type = builtin, name = talk, label = bq_peaking,   control = { Freq = 3200.0, Q = 0.9, Gain = 1.5 } }
+                    { type = builtin, name = air,  label = bq_highshelf, control = { Freq = 9000.0, Q = 0.7, Gain = 2.0 } }
+                    # Room for what was lifted, so nothing clips.
+                    { type = builtin, name = room, label = linear, control = { Mult = 0.68, Add = 0.0 } }
+                ]
+                links = [
+                    { output = "low:Out", input = "warm:In" }
+                    { output = "warm:Out", input = "box:In" }
+                    { output = "box:Out", input = "talk:In" }
+                    { output = "talk:Out", input = "air:In" }
+                    { output = "air:Out", input = "room:In" }
+                ]
+            }
+            audio.channels = 2
+            audio.position = [ FL FR ]
+            capture.props = { node.name = "cu29.speakers", media.class = "Audio/Sink", priority.session = 100, priority.driver = 100 }
+            playback.props = { node.name = "cu29.speakers.out", node.passive = true, target.object = "@SPEAKER@", node.dont-fallback = true, node.linger = true }
+        }
+    }
+]

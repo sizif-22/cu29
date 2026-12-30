@@ -1,0 +1,25 @@
+# The lock screen that stands in when shell/lock.qml fails. lock/cu29-lock adds the picture, with a copper ring while you type.
+scaling=fill
+color=0b0908
+font=IBM Plex Sans
+indicator-radius=86
+indicator-thickness=7
+indicator-idle-visible
+inside-color=1b1613e0
+inside-ver-color=1b1613e0
+inside-wrong-color=1b1613e0
+inside-clear-color=1b1613e0
+ring-color=3a2d25
+ring-ver-color=8fc6ea
+ring-wrong-color=e0745c
+ring-clear-color=f7dcc0
+key-hl-color=dc7c3f
+bs-hl-color=f7dcc0
+line-uses-inside
+separator-color=00000000
+text-color=ece5df
+text-ver-color=ece5df
+text-wrong-color=ece5df
+text-clear-color=ece5df
+ignore-empty-password
+show-failed-attempts
