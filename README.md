@@ -45,6 +45,16 @@
   </tr>
 </table>
 
+### Prayer times
+
+<p align="center"><img src="docs/screenshots/prayers.webp" width="85%" alt="The clock panel with the five prayer times, the next one counting down, and the Hijri date"></p>
+
+The day's five prayers and the Hijri date in the clock panel. A message comes 10 minutes before each prayer and again at its time, and a countdown stands beside the bar. For any city, and kept for offline use. Turn it on with your city:
+
+```bash
+./install.py --prayers --city Cairo
+```
+
 <sub>Real screenshots and a real recording of cu29, with a made-up person, songs, mail and meetings.</sub>
 
 **And also:** a dock you pin, drag and sort, with recent files in its right-click menu. Named tabs in the bar. An emoji picker that searches in English and Arabic. A calculator. Five wallpapers.
@@ -53,7 +63,6 @@
 <summary><b>Extras, off until you want them</b></summary>
 <br>
 
-- **Prayer times** in the clock panel, with a reminder beside the bar.
 - **Slack:** active or away, from its menu in the dock.
 - **Sound filters:** "Clear microphone" and "Fuller speakers".
 - **A zsh prompt** with the state of your git folder, and a label for your accounts if you name them.

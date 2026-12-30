@@ -126,6 +126,7 @@ def prayers(month):
     if method is not None: where["method"] = int(method)
     mark = f"{p['lat']}_{p['lon']}" + ("" if method is None else f"_{int(method)}")
     zone = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1]
+    mark += "_" + zone.replace("/", "-")        # another time zone: other times on the clock
     y, m = map(int, month.split("-"))
     days = {}
     for y, m in ((y, m), (y + m // 12, m % 12 + 1)):
