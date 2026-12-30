@@ -75,19 +75,25 @@ Made on **Fedora 45** with **niri 26.04** and **Quickshell 0.2.1**. Other system
 sudo dnf install niri quickshell foot fuzzel swayidle swaylock playerctl brightnessctl pulseaudio-utils wireplumber NetworkManager-tui lxqt-policykit libsecret ibm-plex-sans-fonts jetbrains-mono-fonts python3-cairo python3-pillow
 ```
 
-**2. See what would happen.** This changes nothing:
+**2. Get cu29**
+
+```bash
+git clone https://github.com/sizif-22/cu29.git && cd cu29
+```
+
+**3. See what would happen.** This changes nothing:
 
 ```bash
 ./install.py --dry-run
 ```
 
-**3. Install**
+**4. Install**
 
 ```bash
 ./install.py
 ```
 
-**4.** Log out, and choose niri on the login screen.
+**5.** Log out, and choose niri on the login screen.
 
 It needs no password, and changes nothing outside your home folder. Settings you already have are backed up first.
 
