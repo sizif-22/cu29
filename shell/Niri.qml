@@ -36,6 +36,17 @@ Singleton {
 
     function park(win) { Quickshell.execDetached(["niri", "msg", "action", "move-window-to-workspace", "--window-id", String(win.id), "--focus", "false", parking]); }
 
+    // The video that the browser pops out comes along to the tab in use, on its own screen. Minimized, it stays away.
+    function follow() {
+        for (const win of windows) {
+            if (!win.is_floating || win.title !== "Picture-in-Picture" || !/zen|firefox/i.test(win.app_id ?? "")) continue;
+            const from = workspaces.find(w => w.id === win.workspace_id), to = workspaces.find(w => w.is_active && w.output === from?.output);
+            if (!to || to.id === from.id || from.id === parkingId || to.id === parkingId) continue;
+            Quickshell.execDetached(["niri", "msg", "action", "move-window-to-workspace", "--window-id", String(win.id), "--focus", "false", to.name ?? String(to.idx)]);
+        }
+    }
+    Timer { id: settle; interval: 250; onTriggered: root.follow() }      // once more, after fast switching
+
     function focus(ws) {
         Quickshell.execDetached(["niri", "msg", "action", "focus-workspace", ws.name ?? String(ws.idx)]);
     }
@@ -53,6 +64,7 @@ Singleton {
                 is_active: w.output === output ? w.id === e.WorkspaceActivated.id : w.is_active,
                 is_focused: e.WorkspaceActivated.focused ? w.id === e.WorkspaceActivated.id : w.is_focused
             }));
+            follow(); settle.restart();
         } else if (e.WorkspaceActiveWindowChanged) {
             const c = e.WorkspaceActiveWindowChanged;
             workspaces = workspaces.map(w => w.id === c.workspace_id ? Object.assign({}, w, { active_window_id: c.active_window_id }) : w);
@@ -64,6 +76,10 @@ Singleton {
         } else if (e.WindowOpenedOrChanged) {
             const w = e.WindowOpenedOrChanged.window;
             windows = [...windows.filter(x => x.id !== w.id).map(x => w.is_focused ? Object.assign({}, x, { is_focused: false }) : x), w];
+            settle.restart();
+        } else if (e.WindowUrgencyChanged) {
+            const c = e.WindowUrgencyChanged;
+            windows = windows.map(w => w.id === c.id ? Object.assign({}, w, { is_urgent: c.urgent }) : w);
         } else if (e.WindowClosed) {
             windows = windows.filter(w => w.id !== e.WindowClosed.id);
         } else if (e.WindowLayoutsChanged) {

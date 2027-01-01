@@ -65,11 +65,20 @@ Singleton {
     readonly property string tipPlay: playing ? "Pause" : "Play"
     readonly property string tipNext: after ? "Next: " + short(after) : "Next song"
     function seek(part) { if (player?.canSeek) player.position = part * length; }
-    // To the window it plays in. A browser names its window after the tab in front, so look for the song there first.
+    // To where it plays. A browser goes to the tab itself, and then names its window after it: look for the song there first.
     function open() {
         on = "";
-        const list = Apps.wins(app), w = list.find(w => w.title?.includes(title)) ?? list[0];
-        if (w) Niri.show(w); else if (player?.canRaise) player.raise();
+        if (player?.canRaise) player.raise();
+        arrive.restart();
+    }
+    Timer {
+        id: arrive; interval: 250
+        onTriggered: {
+            const entry = (root.player?.desktopEntry ?? "").toLowerCase(), own = Apps.wins(root.app);
+            const list = (own.length ? own : Niri.windows.filter(w => entry && w.app_id?.toLowerCase().split(".").includes(entry))).filter(w => w.title !== "Picture-in-Picture");
+            const w = list.find(w => w.title?.includes(root.title)) ?? list.find(w => w.is_urgent) ?? list[0];
+            if (w) Niri.show(w);
+        }
     }
     function clock(s) { const m = Math.floor(s / 60); return m + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
     IpcHandler { target: "media"; function toggle(): void { root.on = root.on || !root.shown ? "" : Panels.here(); } }

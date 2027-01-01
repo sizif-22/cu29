@@ -588,6 +588,7 @@ def undo(o):
     if not o.dry_run:
         for s in b.d["services"]:
             tell("systemctl", "--user", "disable", "--now", s)
+        tell("systemctl", "--user", "disable", "--now", "cu29-louder.service")     # turned on in the sound panel, not here
         for key, old in b.d["look"].items():
             tell("gsettings", "set", LOOK, key, old)
     for note in reversed(list(b.d.get("settings", []))):

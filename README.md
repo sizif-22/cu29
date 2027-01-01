@@ -28,7 +28,7 @@
     <td width="50%"><img src="docs/screenshots/apps.webp" alt="All apps"><br><b>All apps.</b> Type to search. The icons are drawn for cu29, or you keep your apps' own.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/player.webp" alt="The player"><br><b>Player.</b> Whatever plays, with its cover. Hover a button to see which song it goes to.</td>
+    <td><img src="docs/screenshots/player.webp" alt="The player"><br><b>Player.</b> Whatever plays, with its cover. Hover a button to see which song it goes to, or click the cover to go to where it plays.</td>
     <td><img src="docs/screenshots/menu.webp" alt="The menu"><br><b>Menu.</b> Wi-Fi, Bluetooth, screens, sound, brightness and power.</td>
   </tr>
   <tr>
@@ -57,13 +57,14 @@ The day's five prayers and the Hijri date in the clock panel, as in the first pi
 
 <sub>Real screenshots and a real recording of cu29, with a made-up person, songs, mail and meetings.</sub>
 
-**And also:** a dock you pin, drag and sort, with recent files in its right-click menu. Named tabs in the bar. An emoji picker that searches in English and Arabic. A calculator. Five wallpapers.
+**And also:** a dock you pin, drag and sort, with recent files in its right-click menu. Named tabs in the bar. An emoji picker that searches in English and Arabic. A calculator. Zen's or Firefox's popped-out video, which follows you from tab to tab. Five wallpapers.
 
 <details>
 <summary><b>Extras, off until you want them</b></summary>
 <br>
 
 - **Slack:** active or away, from its menu in the dock.
+- **Louder sound:** a switch in the sound panel that lifts quiet calls and videos by itself, without crackling. What is loud already stays as it is.
 - **Sound filters:** "Clear microphone" and "Fuller speakers".
 - **A zsh prompt** with the state of your git folder, and a label for your accounts if you name them.
 - **Touchpad:** a drag goes on when your finger reaches the edge.
@@ -112,7 +113,7 @@ It needs no password, and changes nothing outside your home folder. Settings you
 | `--prayers` | prayer times in the clock panel, and a reminder beside the bar |
 | `--icons copper` or `--icons color` | your apps' own icons, in copper tones or as they are. Without it you get the icons drawn for cu29 |
 | `--slack` | active or away from Slack's menu in the dock ([how](menu/README.md)) |
-| `--sound` | the two sound filters. Tuned by ear on one laptop: yours may want other numbers |
+| `--sound` | the two sound filters, "Clear microphone" and "Fuller speakers". Tuned by ear on one laptop: yours may want other numbers |
 | `--zsh` | the prompt, as `~/.zshrc`. foot starts zsh, so install it or change `shell` in `foot.ini` |
 | `--touchpad` | a drag goes on when the finger reaches the edge |
 | `--rustyfiles` | gets RustyFiles, the file manager, already in copper. 38 MB |
@@ -129,6 +130,7 @@ It needs no password, and changes nothing outside your home folder. Settings you
 - **Calendar and mail** in the clock panel use GNOME's Online Accounts: `gnome-control-center` and `evolution-data-server`.
 - **Browser spaces** in Setups, and floating popups, are for [Zen](https://zen-browser.app) from Flathub.
 - **The changes to niri** need a niri you build yourself, in a container: see [niri/patch](niri/patch/README.md). Without it the keys still move apps, but nothing is carried, and minimized windows wait on a tab of their own.
+- **Louder sound** needs no option, but PipeWire with its `ebur128` filter and WirePlumber 0.5 or newer. Tried with PipeWire 1.6.
 - **RSCode's second activity bar**, on the right, is a change to RSCode that you build: [apps/rscode/right-bar](apps/rscode/right-bar/README.md).
 
 </details>

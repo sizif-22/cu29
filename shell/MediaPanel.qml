@@ -18,12 +18,12 @@ Sheet {
         Keys.onEscapePressed: Media.on = ""
         Keys.onSpacePressed: Media.toggle()
 
+        // Click the picture or the names to go to where it plays.
         Row {
             width: parent.width; spacing: 16
             Cover {
                 id: cover
                 width: 96; height: 96; radius: 16
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Media.open() }
             }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
@@ -32,6 +32,8 @@ Sheet {
                 Line { visible: text !== ""; text: Media.artist; color: Theme.ink }
                 Line { visible: text !== ""; text: Media.app ? Apps.info(Media.app).name : Media.player?.identity ?? ""; color: Theme.dim; font.pixelSize: 14 }
             }
+            TapHandler { onTapped: Media.open() }
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
         }
         Item {
             visible: Media.timed

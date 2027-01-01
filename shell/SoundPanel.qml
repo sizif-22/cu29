@@ -30,6 +30,16 @@ Sheet {
                 width: parent.width; spacing: 6
                 Title { text: "Sound" }
                 Level { node: Sound.speaker; label: "Speaker volume"; most: Sound.most }
+                // Lifts quiet sound by itself.
+                Item {
+                    width: parent.width; height: 48
+                    Column {
+                        anchors { left: parent.left; leftMargin: 14; right: lift.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        Text { width: parent.width; elide: Text.ElideRight; text: "Louder sound"; color: Theme.ink; font { family: Theme.font; pixelSize: 15 } }
+                        Text { width: parent.width; elide: Text.ElideRight; text: "Lifts quiet sound by itself"; color: Theme.dim; font { family: Theme.font; pixelSize: 14 } }
+                    }
+                    Toggle { id: lift; anchors { right: parent.right; verticalCenter: parent.verticalCenter } Accessible.name: "Louder sound"; on: Sound.louder; onToggled: Sound.setLouder(!on) }
+                }
                 Repeater {
                     model: ScriptModel { values: Sound.outputs }
                     Device { chosen: modelData === Sound.speaker; onClicked: Sound.useSpeaker(modelData) }

@@ -1,0 +1,14 @@
+# The switch "Louder sound" in the sound panel turns this on and off.
+[Unit]
+Description=Louder sound
+After=pipewire.service wireplumber.service
+BindsTo=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/pipewire -c %h/.local/share/cu29/sound/cu29-louder.conf
+Restart=on-failure
+RestartSec=3
+Slice=session.slice
+
+[Install]
+WantedBy=pipewire.service

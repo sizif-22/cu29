@@ -158,7 +158,9 @@ Sheet {
 
                 Heading {
                     text: inbox.isToday ? "Today" : Day.english.toString(Day.picked, "dddd")
-                    note: Day.english.toString(Day.picked, "d MMMM") + (Day.prayers[Day.key(Day.picked)] ? ", " + Day.prayers[Day.key(Day.picked)].hijri : "")
+                    note: Day.english.toString(Day.picked, "d MMMM yyyy")
+                    brief: Day.english.toString(Day.picked, "d MMM yyyy")
+                    second: Day.prayers[Day.key(Day.picked)]?.hijri ?? ""
                 }
                 Label {
                     visible: !inbox.list.length
@@ -302,10 +304,15 @@ Sheet {
     }
     component Heading: Item {
         property alias text: title.text
-        property alias note: extra.text
+        property string note
+        property string brief                   // instead of the note, when there is no room for it
+        property alias second: other.text       // after a copper dot
         width: parent.width; height: 32
         Label { id: title; x: 12; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17; font.weight: Font.Medium }
-        Label { id: extra; anchors { right: parent.right; rightMargin: 12; baseline: title.baseline } font.pixelSize: 14; color: Theme.dim }
+        TextMetrics { id: full; font: extra.font; text: extra.parent.note }
+        Label { id: extra; text: parent.brief && title.implicitWidth + full.width + other.implicitWidth + 63 > parent.width ? parent.brief : parent.note; anchors { right: other.text ? dot.left : parent.right; rightMargin: other.text ? 9 : 12; baseline: title.baseline } font.pixelSize: 14; color: Theme.dim }
+        Rectangle { id: dot; visible: other.text !== ""; anchors { right: other.left; rightMargin: 9; verticalCenter: other.verticalCenter; verticalCenterOffset: 1 } width: 5; height: 5; radius: 2.5; color: Theme.copper }
+        Label { id: other; anchors { right: parent.right; rightMargin: 12; baseline: title.baseline } font.pixelSize: 14; color: Theme.dim }
     }
     component Push: Rectangle {
         id: push
